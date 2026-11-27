@@ -1,0 +1,4 @@
+import re
+SKILL_TERMS={"python","java","javascript","typescript","c++","c#","go","golang","rust","ruby","php","swift","kotlin","scala","r","bash","powershell","html","css","sql","pytorch","tensorflow","keras","scikit-learn","transformers","langchain","pandas","numpy","scipy","xgboost","lightgbm","spark","pyspark","hadoop","airflow","mlflow","aws","azure","gcp","docker","kubernetes","terraform","ansible","git","github actions","jenkins","linux","react","node.js","express","django","flask","fastapi","spring",".net","mongodb","postgresql","mysql","sqlite","oracle","sql server","redis","cassandra","dynamodb","snowflake","bigquery","excel","power bi","tableau","looker","communication","leadership","teamwork","collaboration","problem solving","critical thinking","time management","adaptability","mentoring"}
+def extract_skills(text):
+    low=text.lower(); return sorted(s for s in SKILL_TERMS if re.search(r"(?<!\w)"+re.escape(s)+r"(?!\w)",low))

@@ -1,0 +1,71 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "epochs_completed": 3,
+  "training_examples": 2445,
+  "validation_examples": 295,
+  "sequence_filter_dropped": {
+    "train": 55,
+    "validation": 5
+  },
+  "train_metrics": {
+    "train_runtime": 3122.6202,
+    "train_samples_per_second": 2.349,
+    "train_steps_per_second": 0.294,
+    "total_flos": 4.884797142945792e+16,
+    "train_loss": 0.6585780893795371
+  },
+  "validation_metrics": {
+    "eval_loss": 1.9576623439788818,
+    "eval_runtime": 124.8244,
+    "eval_samples_per_second": 2.363,
+    "eval_steps_per_second": 2.363
+  },
+  "elapsed_seconds": 3247.9409759044647,
+  "peak_vram_mb": 4025.9853515625,
+  "adapter": "models/qlora_adapter_v3",
+  "max_resume_tokens": 768,
+  "train_file": "datasets\\final_v3\\train.jsonl",
+  "validation_file": "datasets\\final_v3\\validation.jsonl",
+  "hyperparameters": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct",
+    "output_dir": "models/qlora_adapter_v3",
+    "checkpoint_dir": "models/checkpoints_v3",
+    "resume_from_checkpoint": "models/checkpoints_v3/checkpoint-612",
+    "train_file": "datasets/final_v3/train.jsonl",
+    "validation_file": "datasets/final_v3/validation.jsonl",
+    "results_path": "logs/training_results_v3.json",
+    "log_file": "logs/training_v3.log",
+    "seed": 42,
+    "max_seq_length": 1280,
+    "max_resume_tokens": 768,
+    "max_train_examples_per_task": 500,
+    "max_eval_examples_per_task": 60,
+    "epochs": 3,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 0.0002,
+    "warmup_ratio": 0.03,
+    "logging_steps": 10,
+    "save_strategy": "epoch",
+    "evaluation_strategy": "epoch",
+    "gradient_checkpointing": true,
+    "load_in_4bit": true,
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "bnb_4bit_compute_dtype": "float16",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "lora_bias": "none",
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "optimizer": "paged_adamw_8bit",
+    "save_total_limit": 2
+  }
+}

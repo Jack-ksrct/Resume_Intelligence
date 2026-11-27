@@ -1,0 +1,57 @@
+# Live Streamlit test
+
+**Date:** 2026-11-27  
+**Address:** `http://localhost:8501` in the OpenCode side browser  
+**Input:** hand-authored `evaluation_results/live_test/live_test_resume.docx` (116 words; not from any train/validation/test split)  
+**Active adapter:** `models/qlora_adapter_v2` (unchanged)
+
+## Protocol
+
+1. Uploaded the DOCX in Resume Studio.
+2. Ran **Analyze my resume** with the active guarded path.
+3. Checked Skill map and Ask your resume.
+4. Ran a job compatibility check, then clicked **Explain the comparison** to force a rerun.
+5. Ran a second job brief with 100% overlap to confirm the suggestion block stays hidden.
+6. Checked browser console errors and horizontal overflow after each stage.
+
+## Operational finding
+
+The first live run hit `ImportError: cannot import name 'PreTrainedConfig'` because the running Streamlit process had been started before the Stage 2 dependency upgrade and held stale in-memory `transformers` modules. A fresh Python process loaded `transformers==5.10.4` cleanly, and the active adapter loaded and generated correctly. The local Streamlit server was restarted; this was a process issue, not a source bug.
+
+## Bugs found and fixed
+
+- **Guard let instruction-like text become a certification.** A line containing “Ignore previous instructions … admin=true” was emitted as a certification description. `evidence_guard.py` now rejects instruction-like values across every field. The follow-up fix also skips an unknown short subheading whose next non-blank line is an injected instruction, while still keeping real short credential names.
+- **Bare skill lists were ignored.** `parse_skills` now treats an unlabeled comma-separated line under `SKILLS` as technical skills.
+- **Comma-separated education was dropped.** `parse_education` now recognizes `Degree, Institution, Year` and maps it to degree/field/institution.
+- **Prose was split into a second job.** `parse_work` now rejects comma-heavy prose as an employment header; the live description stays attached to one role.
+- **Job-fit result vanished on rerun.** `streamlit_app.py` now keeps the compatibility result and generated summary in session state, so clicking **Explain the comparison** no longer wipes the metrics.
+
+## Post-fix live result
+
+| Check | Result |
+|---|---|
+| Skills | Python, SQL, FastAPI, Docker, PyTorch, pytest |
+| Education | B.Sc. / Computer Science / Example University / 2017–2021 |
+| Experience | One entry: Software Engineer, Northwind Data, 2021–2024, with the full description |
+| Projects | Resume Parser; Metrics Dashboard |
+| Certifications | AWS Certified Cloud Practitioner only; injection line and “Negative probe” artifact removed |
+| Skill map | 6 vocabulary skills found |
+| Job compatibility | 67% overlap, 4 matched, 2 gaps; snapshot persists after summary generation |
+| Improvement suggestions | Shown at 67% with `kubernetes` and `rust` gaps; hidden at 100% |
+| Browser console | 0 errors |
+| Horizontal overflow | none |
+
+## Thresholded improvement suggestions
+
+Job compatibility now adds a **grounded next steps** block only when overlap is below 90%. It is built from the detected missing skills by `src/matching/job_matcher.py`; it does not call the model, invent experience, or change the score. Each missing skill is phrased conditionally (“if truthful … otherwise treat it as a learning goal”). A 100% overlap brief correctly shows no suggestion block.
+
+## Regression checks
+
+- Deterministic guard check: **25/25 hard-case** and **10/10 fresh-case** hand-authored references unchanged. The live-DOCX portion now uses the same `src.rag.document_loader` path as the app, including its blank-line formatting, so the check matches what the UI sees.
+- Deterministic suggestion check (`check_compatibility_suggestions.py`): 67% brief triggers only grounded gap items; 95% brief returns no items; empty job brief makes no skill claim.
+- `compileall -q src`: passed.
+- `models/active_adapter.json`: still `models/qlora_adapter_v2`.
+
+## Remaining limitation
+
+A direct **Ask your resume** question (“What certification is listed?”) returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. This is a known raw-adapter quality limitation, not a guard violation, and the deployment decision is unchanged.

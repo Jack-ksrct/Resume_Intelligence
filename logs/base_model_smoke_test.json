@@ -1,0 +1,5 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "test": "explicitly supplied Python skill evidence",
+  "output": "```json\n[\n    {\n        \"skill\": \"Python\",\n        \"description\": \"Used Python for scripting.\"\n    }\n]\n```"
+}

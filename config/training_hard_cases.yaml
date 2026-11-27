@@ -1,0 +1,17 @@
+source_adapter: models/qlora_adapter_v2
+output_dir: models/qlora_adapter_v2_hard
+checkpoint_dir: models/checkpoints_v2_hard
+base_model_dir: models/base/Qwen2.5-1.5B-Instruct
+train_file: datasets/hard_cases/train.jsonl
+validation_file: datasets/hard_cases/validation.jsonl
+results_path: logs/training_results_v2_hard.json
+seed: 42
+max_seq_length: 1024
+epochs: 40
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+learning_rate: 0.0002
+warmup_ratio: 0.03
+logging_steps: 10
+optimizer: paged_adamw_8bit

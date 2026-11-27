@@ -1,0 +1,8 @@
+{
+  "adapter_dir": "models/qlora_adapter_v2",
+  "status": "current",
+  "updated_by": "held-out v2/v3 comparison review; v2 kept active",
+  "guarded_inference": true,
+  "notes": "v2-hard memorized the 25 hard cases and was not promoted; v3 passed the held-out comparison but was not deployed by explicit decision.",
+  "comparison_file": "evaluation_results/adapter_comparison.json"
+}

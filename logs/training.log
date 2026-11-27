@@ -1,0 +1,429 @@
+2026-11-01 20:12:33,620 config={"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter", "checkpoint_dir": "models/checkpoints", "seed": 42, "max_seq_length": 512, "epochs": 2, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}
+2026-11-01 20:12:33,620 gpu=NVIDIA GeForce RTX 4050 Laptop GPU
+2026-11-01 20:12:34,163 We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+2026-11-01 20:14:03,502 sequence_filter_dropped={'train': 12359, 'validation': 730} remaining={'train': 75, 'validation': 2}
+2026-11-01 20:23:16,142 config={"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter", "checkpoint_dir": "models/checkpoints", "seed": 42, "max_seq_length": 512, "epochs": 2, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}
+2026-11-01 20:23:16,142 gpu=NVIDIA GeForce RTX 4050 Laptop GPU
+2026-11-01 20:23:16,612 We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+2026-11-01 20:24:26,543 sequence_filter_dropped={'train': 643, 'validation': 34} remaining={'train': 17811, 'validation': 1058}
+2026-11-01 20:24:26,543 trainer_amp=off; bnb_compute_dtype=float16
+2026-11-01 20:25:34,978 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:25:35,031 gpu_utilization_percent,memory_used_mb=98, 3405
+2026-11-01 20:26:24,921 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:26:24,974 gpu_utilization_percent,memory_used_mb=97, 3407
+2026-11-01 20:27:22,089 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:27:22,136 gpu_utilization_percent,memory_used_mb=96, 3473
+2026-11-01 20:28:23,900 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:28:23,951 gpu_utilization_percent,memory_used_mb=91, 3473
+2026-11-01 20:29:29,216 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:29:29,277 gpu_utilization_percent,memory_used_mb=56, 3442
+2026-11-01 20:30:33,421 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:30:33,472 gpu_utilization_percent,memory_used_mb=95, 3429
+2026-11-01 20:31:48,859 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:31:48,910 gpu_utilization_percent,memory_used_mb=73, 3426
+2026-11-01 20:32:59,521 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:32:59,574 gpu_utilization_percent,memory_used_mb=98, 3405
+2026-11-01 20:38:26,784 config={"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter", "checkpoint_dir": "models/checkpoints", "seed": 42, "max_seq_length": 512, "max_train_examples_per_task": 600, "max_eval_examples_per_task": 60, "epochs": 2, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}
+2026-11-01 20:38:26,784 gpu=NVIDIA GeForce RTX 4050 Laptop GPU
+2026-11-01 20:38:27,586 We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+2026-11-01 20:38:35,564 train deterministic task cap: 18456 -> 3000
+2026-11-01 20:38:35,589 validation deterministic task cap: 1094 -> 300
+2026-11-01 20:38:57,784 sequence_filter_dropped={'train': 55, 'validation': 3} remaining={'train': 2945, 'validation': 297}
+2026-11-01 20:38:57,790 trainer_amp=off; bnb_compute_dtype=float16
+2026-11-01 20:40:23,809 trainer_step=10 metrics={"entropy": 2.292668603360653, "epoch": 0.027164685908319185, "grad_norm": 0.58984375, "learning_rate": 7.82608695652174e-05, "loss": 2.8622, "mean_token_accuracy": 0.4946048576384783, "num_tokens": 40681.0}
+2026-11-01 20:40:23,809 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:40:23,863 gpu_utilization_percent,memory_used_mb=59, 3391
+2026-11-01 20:41:34,902 trainer_step=20 metrics={"entropy": 2.4083998277783394, "epoch": 0.05432937181663837, "grad_norm": 0.48046875, "learning_rate": 0.00016521739130434784, "loss": 2.7094, "mean_token_accuracy": 0.5017306040972471, "num_tokens": 81157.0}
+2026-11-01 20:41:34,902 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:41:34,985 gpu_utilization_percent,memory_used_mb=94, 3401
+2026-11-01 20:42:23,805 trainer_step=30 metrics={"entropy": 2.5700433611869813, "epoch": 0.08149405772495756, "grad_norm": 0.423828125, "learning_rate": 0.00019832167832167834, "loss": 2.5987, "mean_token_accuracy": 0.5043535768985749, "num_tokens": 121719.0}
+2026-11-01 20:42:23,805 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:42:23,866 gpu_utilization_percent,memory_used_mb=99, 3400
+2026-11-01 20:43:28,337 trainer_step=40 metrics={"entropy": 2.315109372138977, "epoch": 0.10865874363327674, "grad_norm": 0.357421875, "learning_rate": 0.00019552447552447552, "loss": 2.3021, "mean_token_accuracy": 0.5553103309124708, "num_tokens": 162076.0}
+2026-11-01 20:43:28,337 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:43:28,387 gpu_utilization_percent,memory_used_mb=62, 3406
+2026-11-01 20:44:33,961 trainer_step=50 metrics={"entropy": 2.231164225935936, "epoch": 0.13582342954159593, "grad_norm": 0.337890625, "learning_rate": 0.00019272727272727274, "loss": 2.2671, "mean_token_accuracy": 0.5591242890805006, "num_tokens": 202514.0}
+2026-11-01 20:44:33,961 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:44:34,030 gpu_utilization_percent,memory_used_mb=68, 3492
+2026-11-01 20:45:37,793 trainer_step=60 metrics={"entropy": 2.239707538485527, "epoch": 0.16298811544991512, "grad_norm": 0.306640625, "learning_rate": 0.00018993006993006995, "loss": 2.2392, "mean_token_accuracy": 0.564954261481762, "num_tokens": 242852.0}
+2026-11-01 20:45:37,793 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:45:37,854 gpu_utilization_percent,memory_used_mb=49, 3441
+2026-11-01 20:46:43,480 trainer_step=70 metrics={"entropy": 2.1299655705690386, "epoch": 0.19015280135823429, "grad_norm": 0.412109375, "learning_rate": 0.00018713286713286715, "loss": 2.167, "mean_token_accuracy": 0.5766535557806491, "num_tokens": 282790.0}
+2026-11-01 20:46:43,480 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:46:43,541 gpu_utilization_percent,memory_used_mb=73, 3447
+2026-11-01 20:47:50,740 trainer_step=80 metrics={"entropy": 2.152753673493862, "epoch": 0.21731748726655348, "grad_norm": 0.373046875, "learning_rate": 0.00018433566433566435, "loss": 2.1596, "mean_token_accuracy": 0.5837779466062785, "num_tokens": 323503.0}
+2026-11-01 20:47:50,741 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:47:50,798 gpu_utilization_percent,memory_used_mb=97, 3457
+2026-11-01 20:48:57,501 trainer_step=90 metrics={"entropy": 2.136807444691658, "epoch": 0.24448217317487267, "grad_norm": 0.408203125, "learning_rate": 0.00018153846153846155, "loss": 2.1458, "mean_token_accuracy": 0.5805830147117377, "num_tokens": 363491.0}
+2026-11-01 20:48:57,501 gpu_mem_allocated_mb=1574.4
+2026-11-01 20:48:57,552 gpu_utilization_percent,memory_used_mb=97, 3445
+2026-11-01 20:50:04,169 trainer_step=100 metrics={"entropy": 2.1353993684053423, "epoch": 0.27164685908319186, "grad_norm": 0.38671875, "learning_rate": 0.00017874125874125875, "loss": 2.1336, "mean_token_accuracy": 0.5808175764977932, "num_tokens": 403905.0}
+2026-11-01 20:50:04,180 gpu_mem_allocated_mb=1574.5
+2026-11-01 20:50:04,239 gpu_utilization_percent,memory_used_mb=38, 3464
+2026-11-01 21:02:16,635 config={"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter", "checkpoint_dir": "models/checkpoints", "seed": 42, "max_seq_length": 512, "max_train_examples_per_task": 600, "max_eval_examples_per_task": 60, "epochs": 2, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}
+2026-11-01 21:02:16,635 gpu=NVIDIA GeForce RTX 4050 Laptop GPU
+2026-11-01 21:02:17,383 We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+2026-11-01 21:02:24,471 train deterministic task cap: 17375 -> 3000
+2026-11-01 21:02:24,492 validation deterministic task cap: 1072 -> 300
+2026-11-01 21:02:43,553 sequence_filter_dropped={'train': 52, 'validation': 4} remaining={'train': 2948, 'validation': 296}
+2026-11-01 21:02:43,554 trainer_amp=off; bnb_compute_dtype=float16
+2026-11-01 21:03:58,506 trainer_step=10 metrics={"entropy": 2.3291819646954535, "epoch": 0.027137042062415198, "grad_norm": 0.59375, "learning_rate": 7.82608695652174e-05, "loss": 2.8613, "mean_token_accuracy": 0.4888687673956156, "num_tokens": 40542.0}
+2026-11-01 21:03:58,506 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:03:58,573 gpu_utilization_percent,memory_used_mb=55, 3459
+2026-11-01 21:04:55,149 trainer_step=20 metrics={"entropy": 2.3596072420477867, "epoch": 0.054274084124830396, "grad_norm": 0.47265625, "learning_rate": 0.00016521739130434784, "loss": 2.6757, "mean_token_accuracy": 0.5080798335373402, "num_tokens": 80288.0}
+2026-11-01 21:04:55,149 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:04:55,210 gpu_utilization_percent,memory_used_mb=99, 3450
+2026-11-01 21:05:42,752 trainer_step=30 metrics={"entropy": 2.481900396943092, "epoch": 0.0814111261872456, "grad_norm": 0.478515625, "learning_rate": 0.00019832167832167834, "loss": 2.5132, "mean_token_accuracy": 0.5173968747258186, "num_tokens": 120702.0}
+2026-11-01 21:05:42,753 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:05:42,811 gpu_utilization_percent,memory_used_mb=98, 3450
+2026-11-01 21:06:30,545 trainer_step=40 metrics={"entropy": 2.3127812132239343, "epoch": 0.10854816824966079, "grad_norm": 0.447265625, "learning_rate": 0.00019552447552447552, "loss": 2.2927, "mean_token_accuracy": 0.5525832936167717, "num_tokens": 161366.0}
+2026-11-01 21:06:30,545 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:06:30,596 gpu_utilization_percent,memory_used_mb=97, 3450
+2026-11-01 21:07:17,508 trainer_step=50 metrics={"entropy": 2.1924079433083534, "epoch": 0.13568521031207598, "grad_norm": 0.314453125, "learning_rate": 0.00019272727272727274, "loss": 2.2259, "mean_token_accuracy": 0.5731617983430624, "num_tokens": 201297.0}
+2026-11-01 21:07:17,508 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:07:17,559 gpu_utilization_percent,memory_used_mb=98, 3450
+2026-11-01 21:08:05,327 trainer_step=60 metrics={"entropy": 2.1578368566930295, "epoch": 0.1628222523744912, "grad_norm": 0.3671875, "learning_rate": 0.00018993006993006995, "loss": 2.1782, "mean_token_accuracy": 0.5760625656694174, "num_tokens": 241646.0}
+2026-11-01 21:08:05,330 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:08:05,373 gpu_utilization_percent,memory_used_mb=98, 3450
+2026-11-01 21:08:53,059 trainer_step=70 metrics={"entropy": 2.148870426416397, "epoch": 0.18995929443690637, "grad_norm": 0.328125, "learning_rate": 0.00018713286713286715, "loss": 2.1745, "mean_token_accuracy": 0.5736246667802334, "num_tokens": 281903.0}
+2026-11-01 21:08:53,059 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:08:53,108 gpu_utilization_percent,memory_used_mb=98, 3451
+2026-11-01 21:09:40,903 trainer_step=80 metrics={"entropy": 2.069994242489338, "epoch": 0.21709633649932158, "grad_norm": 0.35546875, "learning_rate": 0.00018433566433566435, "loss": 2.0722, "mean_token_accuracy": 0.5970116347074509, "num_tokens": 322543.0}
+2026-11-01 21:09:40,904 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:09:40,959 gpu_utilization_percent,memory_used_mb=98, 3451
+2026-11-01 21:10:28,745 trainer_step=90 metrics={"entropy": 2.1130273759365084, "epoch": 0.24423337856173677, "grad_norm": 0.375, "learning_rate": 0.00018153846153846155, "loss": 2.1175, "mean_token_accuracy": 0.5793441366404295, "num_tokens": 363208.0}
+2026-11-01 21:10:28,745 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:10:28,799 gpu_utilization_percent,memory_used_mb=98, 3451
+2026-11-01 21:11:18,043 trainer_step=100 metrics={"entropy": 2.0952237784862517, "epoch": 0.27137042062415195, "grad_norm": 0.369140625, "learning_rate": 0.00017874125874125875, "loss": 2.0895, "mean_token_accuracy": 0.5869995024055242, "num_tokens": 403503.0}
+2026-11-01 21:11:18,043 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:11:18,098 gpu_utilization_percent,memory_used_mb=98, 3451
+2026-11-01 21:12:05,608 trainer_step=110 metrics={"entropy": 2.0708721220493316, "epoch": 0.29850746268656714, "grad_norm": 0.390625, "learning_rate": 0.00017594405594405596, "loss": 2.0786, "mean_token_accuracy": 0.5922119833528996, "num_tokens": 443786.0}
+2026-11-01 21:12:05,608 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:12:05,673 gpu_utilization_percent,memory_used_mb=97, 3450
+2026-11-01 21:12:53,021 trainer_step=120 metrics={"entropy": 2.138319532573223, "epoch": 0.3256445047489824, "grad_norm": 0.453125, "learning_rate": 0.00017314685314685316, "loss": 2.1419, "mean_token_accuracy": 0.5828166384249925, "num_tokens": 483943.0}
+2026-11-01 21:12:53,021 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:12:53,082 gpu_utilization_percent,memory_used_mb=98, 3450
+2026-11-01 21:13:40,854 trainer_step=130 metrics={"entropy": 2.09767384827137, "epoch": 0.35278154681139756, "grad_norm": 0.41015625, "learning_rate": 0.00017034965034965036, "loss": 2.1002, "mean_token_accuracy": 0.5964305322617293, "num_tokens": 524475.0}
+2026-11-01 21:13:40,854 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:13:40,913 gpu_utilization_percent,memory_used_mb=97, 3450
+2026-11-01 21:14:28,344 trainer_step=140 metrics={"entropy": 2.042040781676769, "epoch": 0.37991858887381275, "grad_norm": 0.421875, "learning_rate": 0.00016755244755244756, "loss": 2.0458, "mean_token_accuracy": 0.5989689212292433, "num_tokens": 565123.0}
+2026-11-01 21:14:28,344 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:14:28,388 gpu_utilization_percent,memory_used_mb=99, 3440
+2026-11-01 21:15:15,368 trainer_step=150 metrics={"entropy": 2.009438008069992, "epoch": 0.40705563093622793, "grad_norm": 0.45703125, "learning_rate": 0.00016475524475524476, "loss": 2.0059, "mean_token_accuracy": 0.6057506863027811, "num_tokens": 605465.0}
+2026-11-01 21:15:15,368 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:15:15,423 gpu_utilization_percent,memory_used_mb=99, 3440
+2026-11-01 21:16:03,362 trainer_step=160 metrics={"entropy": 2.035791228711605, "epoch": 0.43419267299864317, "grad_norm": 0.3828125, "learning_rate": 0.00016195804195804196, "loss": 2.0361, "mean_token_accuracy": 0.5973644312471151, "num_tokens": 645769.0}
+2026-11-01 21:16:03,364 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:16:03,414 gpu_utilization_percent,memory_used_mb=98, 3440
+2026-11-01 21:16:50,366 trainer_step=170 metrics={"entropy": 1.9938150361180305, "epoch": 0.46132971506105835, "grad_norm": 0.439453125, "learning_rate": 0.00015916083916083917, "loss": 1.9967, "mean_token_accuracy": 0.60497573800385, "num_tokens": 685912.0}
+2026-11-01 21:16:50,366 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:16:50,416 gpu_utilization_percent,memory_used_mb=98, 3440
+2026-11-01 21:17:37,831 trainer_step=180 metrics={"entropy": 2.0156930804252626, "epoch": 0.48846675712347354, "grad_norm": 0.52734375, "learning_rate": 0.00015636363636363637, "loss": 2.016, "mean_token_accuracy": 0.6062882117927074, "num_tokens": 726178.0}
+2026-11-01 21:17:37,832 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:17:37,895 gpu_utilization_percent,memory_used_mb=98, 3429
+2026-11-01 21:18:25,093 trainer_step=190 metrics={"entropy": 2.055967739224434, "epoch": 0.5156037991858887, "grad_norm": 0.466796875, "learning_rate": 0.00015356643356643357, "loss": 2.0545, "mean_token_accuracy": 0.5935593876987696, "num_tokens": 766802.0}
+2026-11-01 21:18:25,093 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:18:25,143 gpu_utilization_percent,memory_used_mb=98, 3429
+2026-11-01 21:19:11,903 trainer_step=200 metrics={"entropy": 1.9950760275125503, "epoch": 0.5427408412483039, "grad_norm": 0.4296875, "learning_rate": 0.00015076923076923077, "loss": 2.006, "mean_token_accuracy": 0.6042907614260912, "num_tokens": 807243.0}
+2026-11-01 21:19:11,903 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:19:11,949 gpu_utilization_percent,memory_used_mb=99, 3429
+2026-11-01 21:19:58,650 trainer_step=210 metrics={"entropy": 1.983002533018589, "epoch": 0.5698778833107191, "grad_norm": 0.46484375, "learning_rate": 0.00014797202797202797, "loss": 1.9837, "mean_token_accuracy": 0.6056932505220175, "num_tokens": 847614.0}
+2026-11-01 21:19:58,651 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:19:58,701 gpu_utilization_percent,memory_used_mb=95, 3429
+2026-11-01 21:20:46,187 trainer_step=220 metrics={"entropy": 2.146860587596893, "epoch": 0.5970149253731343, "grad_norm": 0.40625, "learning_rate": 0.0001451748251748252, "loss": 2.1747, "mean_token_accuracy": 0.5730855401605368, "num_tokens": 887101.0}
+2026-11-01 21:20:46,187 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:20:46,247 gpu_utilization_percent,memory_used_mb=98, 3429
+2026-11-01 21:21:32,946 trainer_step=230 metrics={"entropy": 2.031672938168049, "epoch": 0.6241519674355496, "grad_norm": 0.458984375, "learning_rate": 0.00014237762237762238, "loss": 2.0165, "mean_token_accuracy": 0.6009012527763844, "num_tokens": 927296.0}
+2026-11-01 21:21:32,946 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:21:33,005 gpu_utilization_percent,memory_used_mb=89, 3429
+2026-11-01 21:22:19,795 trainer_step=240 metrics={"entropy": 1.9720778480172156, "epoch": 0.6512890094979648, "grad_norm": 0.40625, "learning_rate": 0.00013958041958041958, "loss": 1.9645, "mean_token_accuracy": 0.6086086243391037, "num_tokens": 967777.0}
+2026-11-01 21:22:19,795 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:22:19,846 gpu_utilization_percent,memory_used_mb=99, 3429
+2026-11-01 21:23:06,970 trainer_step=250 metrics={"entropy": 1.9395160928368569, "epoch": 0.6784260515603799, "grad_norm": 0.423828125, "learning_rate": 0.0001367832167832168, "loss": 1.9524, "mean_token_accuracy": 0.6138362891972065, "num_tokens": 1008421.0}
+2026-11-01 21:23:06,970 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:23:07,019 gpu_utilization_percent,memory_used_mb=98, 3429
+2026-11-01 21:23:54,264 trainer_step=260 metrics={"entropy": 2.0519232988357543, "epoch": 0.7055630936227951, "grad_norm": 0.421875, "learning_rate": 0.000133986013986014, "loss": 2.0612, "mean_token_accuracy": 0.5942229747772216, "num_tokens": 1048836.0}
+2026-11-01 21:23:54,265 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:23:54,319 gpu_utilization_percent,memory_used_mb=98, 3429
+2026-11-01 21:24:44,297 trainer_step=270 metrics={"entropy": 2.0133340895175933, "epoch": 0.7327001356852103, "grad_norm": 0.734375, "learning_rate": 0.00013118881118881118, "loss": 2.0222, "mean_token_accuracy": 0.5947144228965044, "num_tokens": 1089188.0}
+2026-11-01 21:24:44,297 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:24:44,360 gpu_utilization_percent,memory_used_mb=39, 3419
+2026-11-01 21:25:49,410 trainer_step=280 metrics={"entropy": 1.9644963696599007, "epoch": 0.7598371777476255, "grad_norm": 0.45703125, "learning_rate": 0.00012839160839160838, "loss": 1.9481, "mean_token_accuracy": 0.615809940174222, "num_tokens": 1129130.0}
+2026-11-01 21:25:49,410 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:25:49,481 gpu_utilization_percent,memory_used_mb=94, 3430
+2026-11-01 21:26:48,167 trainer_step=290 metrics={"entropy": 1.9858223617076873, "epoch": 0.7869742198100407, "grad_norm": 0.458984375, "learning_rate": 0.0001255944055944056, "loss": 2.0021, "mean_token_accuracy": 0.6023340478539467, "num_tokens": 1169552.0}
+2026-11-01 21:26:48,172 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:26:48,221 gpu_utilization_percent,memory_used_mb=60, 3416
+2026-11-01 21:27:51,722 trainer_step=300 metrics={"entropy": 1.9687654800713061, "epoch": 0.8141112618724559, "grad_norm": 0.482421875, "learning_rate": 0.0001227972027972028, "loss": 1.9712, "mean_token_accuracy": 0.6082578524947166, "num_tokens": 1209627.0}
+2026-11-01 21:27:51,722 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:27:51,791 gpu_utilization_percent,memory_used_mb=62, 3425
+2026-11-01 21:28:52,928 trainer_step=310 metrics={"entropy": 1.990831896662712, "epoch": 0.841248303934871, "grad_norm": 0.421875, "learning_rate": 0.00012, "loss": 1.9867, "mean_token_accuracy": 0.6066711895167828, "num_tokens": 1249905.0}
+2026-11-01 21:28:52,928 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:28:52,980 gpu_utilization_percent,memory_used_mb=99, 3412
+2026-11-01 21:29:55,254 trainer_step=320 metrics={"entropy": 1.960543219745159, "epoch": 0.8683853459972863, "grad_norm": 0.466796875, "learning_rate": 0.0001172027972027972, "loss": 1.968, "mean_token_accuracy": 0.6097842115908861, "num_tokens": 1290660.0}
+2026-11-01 21:29:55,254 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:29:55,320 gpu_utilization_percent,memory_used_mb=60, 3478
+2026-11-01 21:31:00,484 trainer_step=330 metrics={"entropy": 1.951994875818491, "epoch": 0.8955223880597015, "grad_norm": 0.5234375, "learning_rate": 0.00011440559440559442, "loss": 1.9556, "mean_token_accuracy": 0.6130388662219047, "num_tokens": 1330582.0}
+2026-11-01 21:31:00,485 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:31:00,540 gpu_utilization_percent,memory_used_mb=52, 3467
+2026-11-01 21:32:03,010 trainer_step=340 metrics={"entropy": 2.0171083137392998, "epoch": 0.9226594301221167, "grad_norm": 0.455078125, "learning_rate": 0.00011160839160839161, "loss": 2.0232, "mean_token_accuracy": 0.601084902882576, "num_tokens": 1370619.0}
+2026-11-01 21:32:03,011 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:32:03,070 gpu_utilization_percent,memory_used_mb=52, 3467
+2026-11-01 21:33:08,876 trainer_step=350 metrics={"entropy": 1.9474317252635955, "epoch": 0.9497964721845319, "grad_norm": 0.51171875, "learning_rate": 0.00010881118881118881, "loss": 1.942, "mean_token_accuracy": 0.6139769103378058, "num_tokens": 1410870.0}
+2026-11-01 21:33:08,876 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:33:08,939 gpu_utilization_percent,memory_used_mb=55, 3444
+2026-11-01 21:34:11,504 trainer_step=360 metrics={"entropy": 1.9384887889027596, "epoch": 0.9769335142469471, "grad_norm": 0.47265625, "learning_rate": 0.00010601398601398603, "loss": 1.9402, "mean_token_accuracy": 0.6207313526421785, "num_tokens": 1451278.0}
+2026-11-01 21:34:11,506 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:34:11,559 gpu_utilization_percent,memory_used_mb=97, 3459
+2026-11-01 21:36:16,302 trainer_step=369 metrics={"epoch": 1.0, "eval_entropy": 1.9604608698471173, "eval_loss": 1.9571623802185059, "eval_mean_token_accuracy": 0.611261045711266, "eval_num_tokens": 1485314.0, "eval_runtime": 71.0868, "eval_samples_per_second": 4.164, "eval_steps_per_second": 4.164}
+2026-11-01 21:36:16,302 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:36:16,359 gpu_utilization_percent,memory_used_mb=92, 3424
+2026-11-01 21:36:22,604 trainer_step=370 metrics={"entropy": 1.9801970877145465, "epoch": 1.0027137042062415, "grad_norm": 0.494140625, "learning_rate": 0.00010321678321678323, "loss": 1.9705, "mean_token_accuracy": 0.6049928488700014, "num_tokens": 1489278.0}
+2026-11-01 21:36:22,604 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:36:22,652 gpu_utilization_percent,memory_used_mb=88, 3430
+2026-11-01 21:37:23,967 trainer_step=380 metrics={"entropy": 1.9876863420009614, "epoch": 1.0298507462686568, "grad_norm": 0.43359375, "learning_rate": 0.00010041958041958042, "loss": 1.9668, "mean_token_accuracy": 0.6077817004173994, "num_tokens": 1529678.0}
+2026-11-01 21:37:23,967 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:37:24,021 gpu_utilization_percent,memory_used_mb=98, 3432
+2026-11-01 21:38:22,879 trainer_step=390 metrics={"entropy": 1.9803199261426925, "epoch": 1.0569877883310719, "grad_norm": 0.498046875, "learning_rate": 9.762237762237763e-05, "loss": 1.9758, "mean_token_accuracy": 0.6051779594272375, "num_tokens": 1569589.0}
+2026-11-01 21:38:22,879 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:38:22,922 gpu_utilization_percent,memory_used_mb=92, 3432
+2026-11-01 21:39:21,602 trainer_step=400 metrics={"entropy": 1.9098686158657074, "epoch": 1.0841248303934872, "grad_norm": 0.478515625, "learning_rate": 9.482517482517483e-05, "loss": 1.921, "mean_token_accuracy": 0.616815772652626, "num_tokens": 1609537.0}
+2026-11-01 21:39:21,602 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:39:21,662 gpu_utilization_percent,memory_used_mb=69, 3432
+2026-11-01 21:40:20,439 trainer_step=410 metrics={"entropy": 1.989059928059578, "epoch": 1.1112618724559022, "grad_norm": 0.498046875, "learning_rate": 9.202797202797203e-05, "loss": 2.0014, "mean_token_accuracy": 0.6044548723846674, "num_tokens": 1649796.0}
+2026-11-01 21:40:20,439 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:40:20,493 gpu_utilization_percent,memory_used_mb=76, 3432
+2026-11-01 21:41:20,675 trainer_step=420 metrics={"entropy": 1.9329025261104107, "epoch": 1.1383989145183175, "grad_norm": 0.4921875, "learning_rate": 8.923076923076924e-05, "loss": 1.9329, "mean_token_accuracy": 0.6177982963621617, "num_tokens": 1689803.0}
+2026-11-01 21:41:20,675 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:41:20,752 gpu_utilization_percent,memory_used_mb=55, 3432
+2026-11-01 21:42:21,200 trainer_step=430 metrics={"entropy": 1.9201427593827247, "epoch": 1.1655359565807326, "grad_norm": 0.498046875, "learning_rate": 8.643356643356644e-05, "loss": 1.9281, "mean_token_accuracy": 0.6169500205665827, "num_tokens": 1730201.0}
+2026-11-01 21:42:21,200 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:42:21,263 gpu_utilization_percent,memory_used_mb=63, 3432
+2026-11-01 21:43:21,168 trainer_step=440 metrics={"entropy": 2.004241147637367, "epoch": 1.192672998643148, "grad_norm": 0.5, "learning_rate": 8.363636363636364e-05, "loss": 2.0025, "mean_token_accuracy": 0.5975568231195212, "num_tokens": 1770486.0}
+2026-11-01 21:43:21,168 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:43:21,224 gpu_utilization_percent,memory_used_mb=59, 3432
+2026-11-01 21:44:21,346 trainer_step=450 metrics={"entropy": 1.9374752148985863, "epoch": 1.2198100407055632, "grad_norm": 0.49609375, "learning_rate": 8.083916083916084e-05, "loss": 1.9469, "mean_token_accuracy": 0.613580783829093, "num_tokens": 1810987.0}
+2026-11-01 21:44:21,346 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:44:21,413 gpu_utilization_percent,memory_used_mb=61, 3428
+2026-11-01 21:45:13,871 trainer_step=460 metrics={"entropy": 1.9585003212094307, "epoch": 1.2469470827679783, "grad_norm": 0.462890625, "learning_rate": 7.804195804195804e-05, "loss": 1.9518, "mean_token_accuracy": 0.6077324211597442, "num_tokens": 1851475.0}
+2026-11-01 21:45:13,872 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:45:13,930 gpu_utilization_percent,memory_used_mb=98, 3437
+2026-11-01 21:46:01,277 trainer_step=470 metrics={"entropy": 1.9627224653959274, "epoch": 1.2740841248303933, "grad_norm": 0.51953125, "learning_rate": 7.524475524475524e-05, "loss": 1.961, "mean_token_accuracy": 0.6144602179527283, "num_tokens": 1891866.0}
+2026-11-01 21:46:01,277 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:46:01,321 gpu_utilization_percent,memory_used_mb=98, 3419
+2026-11-01 21:46:48,405 trainer_step=480 metrics={"entropy": 1.978580117225647, "epoch": 1.3012211668928086, "grad_norm": 0.44921875, "learning_rate": 7.244755244755245e-05, "loss": 1.9636, "mean_token_accuracy": 0.6093601446598769, "num_tokens": 1932284.0}
+2026-11-01 21:46:48,405 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:46:48,452 gpu_utilization_percent,memory_used_mb=99, 3419
+2026-11-01 21:47:35,682 trainer_step=490 metrics={"entropy": 1.9570575535297394, "epoch": 1.328358208955224, "grad_norm": 0.52734375, "learning_rate": 6.965034965034966e-05, "loss": 1.9723, "mean_token_accuracy": 0.614161528274417, "num_tokens": 1972896.0}
+2026-11-01 21:47:35,682 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:47:35,733 gpu_utilization_percent,memory_used_mb=88, 3419
+2026-11-01 21:48:22,700 trainer_step=500 metrics={"entropy": 1.984202855825424, "epoch": 1.355495251017639, "grad_norm": 0.451171875, "learning_rate": 6.685314685314685e-05, "loss": 1.966, "mean_token_accuracy": 0.6073070034384728, "num_tokens": 2012962.0}
+2026-11-01 21:48:22,700 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:48:22,749 gpu_utilization_percent,memory_used_mb=71, 3418
+2026-11-01 21:49:09,597 trainer_step=510 metrics={"entropy": 1.931498298048973, "epoch": 1.3826322930800543, "grad_norm": 0.52734375, "learning_rate": 6.405594405594406e-05, "loss": 1.9165, "mean_token_accuracy": 0.6162778686732053, "num_tokens": 2053409.0}
+2026-11-01 21:49:09,597 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:49:09,644 gpu_utilization_percent,memory_used_mb=98, 3417
+2026-11-01 21:49:56,987 trainer_step=520 metrics={"entropy": 1.9720423728227616, "epoch": 1.4097693351424696, "grad_norm": 0.4765625, "learning_rate": 6.125874125874125e-05, "loss": 1.9786, "mean_token_accuracy": 0.6044214688241482, "num_tokens": 2093660.0}
+2026-11-01 21:49:56,987 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:49:57,040 gpu_utilization_percent,memory_used_mb=98, 3417
+2026-11-01 21:50:44,561 trainer_step=530 metrics={"entropy": 1.9104416519403458, "epoch": 1.4369063772048847, "grad_norm": 0.5, "learning_rate": 5.846153846153847e-05, "loss": 1.9231, "mean_token_accuracy": 0.6143029514700175, "num_tokens": 2134153.0}
+2026-11-01 21:50:44,561 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:50:44,611 gpu_utilization_percent,memory_used_mb=99, 3417
+2026-11-01 21:51:31,889 trainer_step=540 metrics={"entropy": 2.0393497720360756, "epoch": 1.4640434192672998, "grad_norm": 0.498046875, "learning_rate": 5.566433566433566e-05, "loss": 2.0205, "mean_token_accuracy": 0.6024695217609406, "num_tokens": 2174529.0}
+2026-11-01 21:51:31,890 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:51:31,948 gpu_utilization_percent,memory_used_mb=97, 3408
+2026-11-01 21:52:19,904 trainer_step=550 metrics={"entropy": 1.9976973116397858, "epoch": 1.491180461329715, "grad_norm": 0.54296875, "learning_rate": 5.286713286713287e-05, "loss": 1.9927, "mean_token_accuracy": 0.6029814913868904, "num_tokens": 2214245.0}
+2026-11-01 21:52:19,904 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:52:19,943 gpu_utilization_percent,memory_used_mb=98, 3408
+2026-11-01 21:53:19,979 trainer_step=560 metrics={"entropy": 1.9209995612502098, "epoch": 1.5183175033921303, "grad_norm": 0.51171875, "learning_rate": 5.006993006993007e-05, "loss": 1.91, "mean_token_accuracy": 0.6167768768966198, "num_tokens": 2254113.0}
+2026-11-01 21:53:19,979 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:53:20,044 gpu_utilization_percent,memory_used_mb=71, 3432
+2026-11-01 21:54:21,992 trainer_step=570 metrics={"entropy": 1.853525235503912, "epoch": 1.5454545454545454, "grad_norm": 0.55078125, "learning_rate": 4.7272727272727275e-05, "loss": 1.8631, "mean_token_accuracy": 0.6253926876932383, "num_tokens": 2294675.0}
+2026-11-01 21:54:21,992 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:54:22,054 gpu_utilization_percent,memory_used_mb=80, 3453
+2026-11-01 21:55:23,963 trainer_step=580 metrics={"entropy": 1.9847922764718533, "epoch": 1.5725915875169605, "grad_norm": 0.5625, "learning_rate": 4.4475524475524476e-05, "loss": 2.0079, "mean_token_accuracy": 0.6076197054237127, "num_tokens": 2334491.0}
+2026-11-01 21:55:23,963 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:55:24,004 gpu_utilization_percent,memory_used_mb=98, 3457
+2026-11-01 21:56:11,801 trainer_step=590 metrics={"entropy": 1.9261808753013612, "epoch": 1.599728629579376, "grad_norm": 0.474609375, "learning_rate": 4.167832167832168e-05, "loss": 1.9077, "mean_token_accuracy": 0.6199385277926922, "num_tokens": 2375213.0}
+2026-11-01 21:56:11,801 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:56:11,842 gpu_utilization_percent,memory_used_mb=98, 3444
+2026-11-01 21:57:15,618 trainer_step=600 metrics={"entropy": 1.9711787328124046, "epoch": 1.626865671641791, "grad_norm": 0.49609375, "learning_rate": 3.888111888111888e-05, "loss": 1.9642, "mean_token_accuracy": 0.6099631987512112, "num_tokens": 2415871.0}
+2026-11-01 21:57:15,618 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:57:15,680 gpu_utilization_percent,memory_used_mb=98, 3458
+2026-11-01 21:58:15,638 trainer_step=610 metrics={"entropy": 1.9100566066801548, "epoch": 1.6540027137042062, "grad_norm": 0.546875, "learning_rate": 3.608391608391609e-05, "loss": 1.9025, "mean_token_accuracy": 0.6183143928647041, "num_tokens": 2456410.0}
+2026-11-01 21:58:15,638 gpu_mem_allocated_mb=1574.4
+2026-11-01 21:58:15,688 gpu_utilization_percent,memory_used_mb=96, 3457
+2026-11-01 21:59:20,742 trainer_step=620 metrics={"entropy": 1.9684101402759553, "epoch": 1.6811397557666214, "grad_norm": 0.546875, "learning_rate": 3.328671328671329e-05, "loss": 1.9834, "mean_token_accuracy": 0.6056031201034784, "num_tokens": 2496777.0}
+2026-11-01 21:59:20,742 gpu_mem_allocated_mb=1574.5
+2026-11-01 21:59:20,797 gpu_utilization_percent,memory_used_mb=92, 3457
+2026-11-01 22:00:26,539 trainer_step=630 metrics={"entropy": 1.9151012942194938, "epoch": 1.7082767978290367, "grad_norm": 0.515625, "learning_rate": 3.0489510489510492e-05, "loss": 1.9062, "mean_token_accuracy": 0.6190965332090854, "num_tokens": 2537326.0}
+2026-11-01 22:00:26,539 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:00:26,600 gpu_utilization_percent,memory_used_mb=98, 3482
+2026-11-01 22:01:32,116 trainer_step=640 metrics={"entropy": 1.9496671348810195, "epoch": 1.7354138398914518, "grad_norm": 0.5, "learning_rate": 2.7692307692307694e-05, "loss": 1.9353, "mean_token_accuracy": 0.6165952492505312, "num_tokens": 2577352.0}
+2026-11-01 22:01:32,116 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:01:32,201 gpu_utilization_percent,memory_used_mb=99, 3448
+2026-11-01 22:02:32,069 trainer_step=650 metrics={"entropy": 2.030179852247238, "epoch": 1.7625508819538669, "grad_norm": 0.5078125, "learning_rate": 2.4895104895104895e-05, "loss": 2.0201, "mean_token_accuracy": 0.5994225237518549, "num_tokens": 2618019.0}
+2026-11-01 22:02:32,069 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:02:32,124 gpu_utilization_percent,memory_used_mb=98, 3398
+2026-11-01 22:03:35,782 trainer_step=660 metrics={"entropy": 1.9296684458851814, "epoch": 1.7896879240162822, "grad_norm": 0.5546875, "learning_rate": 2.2097902097902097e-05, "loss": 1.9412, "mean_token_accuracy": 0.6097919598221779, "num_tokens": 2658653.0}
+2026-11-01 22:03:35,782 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:03:35,836 gpu_utilization_percent,memory_used_mb=11, 3430
+2026-11-01 22:04:39,992 trainer_step=670 metrics={"entropy": 1.9697061270475387, "epoch": 1.8168249660786975, "grad_norm": 0.51953125, "learning_rate": 1.9300699300699302e-05, "loss": 1.9933, "mean_token_accuracy": 0.607992235198617, "num_tokens": 2698569.0}
+2026-11-01 22:04:39,992 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:04:40,066 gpu_utilization_percent,memory_used_mb=48, 3428
+2026-11-01 22:05:42,688 trainer_step=680 metrics={"entropy": 1.9870111122727394, "epoch": 1.8439620081411126, "grad_norm": 0.55859375, "learning_rate": 1.6503496503496504e-05, "loss": 2.0036, "mean_token_accuracy": 0.6097286764532328, "num_tokens": 2739134.0}
+2026-11-01 22:05:42,688 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:05:42,746 gpu_utilization_percent,memory_used_mb=89, 3449
+2026-11-01 22:06:45,916 trainer_step=690 metrics={"entropy": 1.9182695314288138, "epoch": 1.8710990502035278, "grad_norm": 0.5390625, "learning_rate": 1.3706293706293707e-05, "loss": 1.9139, "mean_token_accuracy": 0.6155937761068344, "num_tokens": 2779429.0}
+2026-11-01 22:06:45,916 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:06:45,963 gpu_utilization_percent,memory_used_mb=59, 3401
+2026-11-01 22:07:47,137 trainer_step=700 metrics={"entropy": 1.8663461588323116, "epoch": 1.8982360922659431, "grad_norm": 0.482421875, "learning_rate": 1.0909090909090909e-05, "loss": 1.8657, "mean_token_accuracy": 0.6264834728091955, "num_tokens": 2819585.0}
+2026-11-01 22:07:47,137 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:07:47,194 gpu_utilization_percent,memory_used_mb=78, 3432
+2026-11-01 22:08:58,740 trainer_step=710 metrics={"entropy": 1.9995396882295609, "epoch": 1.9253731343283582, "grad_norm": 0.5078125, "learning_rate": 8.111888111888112e-06, "loss": 1.9985, "mean_token_accuracy": 0.5980678487569093, "num_tokens": 2860022.0}
+2026-11-01 22:08:58,740 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:08:58,801 gpu_utilization_percent,memory_used_mb=77, 3437
+2026-11-01 22:10:13,428 trainer_step=720 metrics={"entropy": 1.9872342348098755, "epoch": 1.9525101763907733, "grad_norm": 0.4765625, "learning_rate": 5.314685314685315e-06, "loss": 1.9864, "mean_token_accuracy": 0.6038143489509821, "num_tokens": 2900165.0}
+2026-11-01 22:10:13,428 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:10:13,492 gpu_utilization_percent,memory_used_mb=51, 3435
+2026-11-01 22:11:23,322 trainer_step=730 metrics={"entropy": 1.9156374379992485, "epoch": 1.9796472184531886, "grad_norm": 0.5, "learning_rate": 2.517482517482518e-06, "loss": 1.9129, "mean_token_accuracy": 0.6211340058594942, "num_tokens": 2940435.0}
+2026-11-01 22:11:23,322 gpu_mem_allocated_mb=1574.5
+2026-11-01 22:11:23,389 gpu_utilization_percent,memory_used_mb=11, 3437
+2026-11-01 22:13:31,635 trainer_step=738 metrics={"epoch": 2.0, "eval_entropy": 1.9326727519164215, "eval_loss": 1.937991976737976, "eval_mean_token_accuracy": 0.6145101355741153, "eval_num_tokens": 2970628.0, "eval_runtime": 69.7927, "eval_samples_per_second": 4.241, "eval_steps_per_second": 4.241}
+2026-11-01 22:13:31,635 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:13:31,690 gpu_utilization_percent,memory_used_mb=99, 3403
+2026-11-01 22:13:32,133 trainer_step=738 metrics={"epoch": 2.0, "total_flos": 2.339404627175424e+16, "train_loss": 2.0254949295746925, "train_runtime": 4241.8741, "train_samples_per_second": 1.39, "train_steps_per_second": 0.174}
+2026-11-01 22:13:32,134 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:13:32,199 gpu_utilization_percent,memory_used_mb=4, 3423
+2026-11-01 22:14:51,153 trainer_step=738 metrics={"epoch": 2.0, "eval_entropy": 1.9326727519164215, "eval_loss": 1.937991976737976, "eval_mean_token_accuracy": 0.6145101355741153, "eval_num_tokens": 2970628.0, "eval_runtime": 78.9483, "eval_samples_per_second": 3.749, "eval_steps_per_second": 3.749}
+2026-11-01 22:14:51,153 gpu_mem_allocated_mb=1574.4
+2026-11-01 22:14:51,214 gpu_utilization_percent,memory_used_mb=72, 3407
+2026-11-01 22:14:51,935 RESULT {"gpu": "NVIDIA GeForce RTX 4050 Laptop GPU", "epochs_completed": 2, "training_examples": 2948, "validation_examples": 296, "sequence_filter_dropped": {"train": 52, "validation": 4}, "train_metrics": {"train_runtime": 4241.8741, "train_samples_per_second": 1.39, "train_steps_per_second": 0.174, "total_flos": 2.339404627175424e+16, "train_loss": 2.0254949295746925}, "validation_metrics": {"eval_loss": 1.937991976737976, "eval_runtime": 78.9483, "eval_samples_per_second": 3.749, "eval_steps_per_second": 3.749}, "elapsed_seconds": 4321.175631761551, "peak_vram_mb": 2556.4892578125, "adapter": "models/qlora_adapter", "hyperparameters": {"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter", "checkpoint_dir": "models/checkpoints", "seed": 42, "max_seq_length": 512, "max_train_examples_per_task": 600, "max_eval_examples_per_task": 60, "epochs": 2, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}}
+2026-11-02 20:41:17,087 config={"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter_v2", "checkpoint_dir": "models/checkpoints_v2", "resume_from_checkpoint": "models/checkpoints/checkpoint-738", "seed": 42, "max_seq_length": 512, "max_train_examples_per_task": 600, "max_eval_examples_per_task": 60, "epochs": 3, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}
+2026-11-02 20:41:17,092 gpu=NVIDIA GeForce RTX 4050 Laptop GPU
+2026-11-02 20:41:17,516 We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+2026-11-02 20:41:20,324 train deterministic task cap: 17375 -> 3000
+2026-11-02 20:41:20,332 validation deterministic task cap: 1072 -> 300
+2026-11-02 20:41:31,497 sequence_filter_dropped={'train': 52, 'validation': 4} remaining={'train': 2948, 'validation': 296}
+2026-11-02 20:41:31,500 trainer_amp=off; bnb_compute_dtype=float16
+2026-11-02 20:41:45,714 trainer_step=740 metrics={"entropy": 1.8070174306631088, "epoch": 2.005427408412483, "grad_norm": 0.4819057285785675, "learning_rate": 6.859273066169618e-05, "loss": 1.7999, "mean_token_accuracy": 0.6307852119207382, "num_tokens": 7959.0}
+2026-11-02 20:41:45,714 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:41:45,776 gpu_utilization_percent,memory_used_mb=100, 3135
+2026-11-02 20:42:33,813 trainer_step=750 metrics={"entropy": 1.9304629892110825, "epoch": 2.032564450474898, "grad_norm": 0.5348606109619141, "learning_rate": 6.672879776328053e-05, "loss": 1.926, "mean_token_accuracy": 0.6210109882056714, "num_tokens": 48648.0}
+2026-11-02 20:42:33,813 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:42:33,858 gpu_utilization_percent,memory_used_mb=88, 3137
+2026-11-02 20:43:21,345 trainer_step=760 metrics={"entropy": 1.9571589991450309, "epoch": 2.0597014925373136, "grad_norm": 0.5591959357261658, "learning_rate": 6.486486486486487e-05, "loss": 1.9687, "mean_token_accuracy": 0.6074379444122314, "num_tokens": 88957.0}
+2026-11-02 20:43:21,346 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:43:21,483 gpu_utilization_percent,memory_used_mb=62, 3137
+2026-11-02 20:44:08,448 trainer_step=770 metrics={"entropy": 1.9422110602259637, "epoch": 2.0868385345997287, "grad_norm": 0.5150432586669922, "learning_rate": 6.30009319664492e-05, "loss": 1.9308, "mean_token_accuracy": 0.6118503391742707, "num_tokens": 129121.0}
+2026-11-02 20:44:08,448 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:44:08,496 gpu_utilization_percent,memory_used_mb=99, 3137
+2026-11-02 20:44:55,387 trainer_step=780 metrics={"entropy": 1.9715329185128212, "epoch": 2.1139755766621438, "grad_norm": 0.5265379548072815, "learning_rate": 6.113699906803355e-05, "loss": 1.9761, "mean_token_accuracy": 0.6076568130403757, "num_tokens": 169643.0}
+2026-11-02 20:44:55,387 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:44:55,451 gpu_utilization_percent,memory_used_mb=99, 3137
+2026-11-02 20:45:41,989 trainer_step=790 metrics={"entropy": 1.940791480243206, "epoch": 2.141112618724559, "grad_norm": 0.569720447063446, "learning_rate": 5.9273066169617894e-05, "loss": 1.9158, "mean_token_accuracy": 0.6135743141174317, "num_tokens": 209783.0}
+2026-11-02 20:45:41,989 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:45:42,042 gpu_utilization_percent,memory_used_mb=99, 3137
+2026-11-02 20:46:29,194 trainer_step=800 metrics={"entropy": 1.962329377233982, "epoch": 2.1682496607869743, "grad_norm": 0.5214428305625916, "learning_rate": 5.740913327120224e-05, "loss": 1.9793, "mean_token_accuracy": 0.6119820229709149, "num_tokens": 250061.0}
+2026-11-02 20:46:29,194 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:46:29,249 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:47:16,365 trainer_step=810 metrics={"entropy": 1.9250180415809155, "epoch": 2.1953867028493894, "grad_norm": 0.4672868847846985, "learning_rate": 5.554520037278659e-05, "loss": 1.9461, "mean_token_accuracy": 0.6160325694829225, "num_tokens": 290202.0}
+2026-11-02 20:47:16,365 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:47:16,423 gpu_utilization_percent,memory_used_mb=61, 3157
+2026-11-02 20:48:03,430 trainer_step=820 metrics={"entropy": 1.976872806251049, "epoch": 2.2225237449118045, "grad_norm": 0.5099700689315796, "learning_rate": 5.368126747437092e-05, "loss": 1.9837, "mean_token_accuracy": 0.6048555817455054, "num_tokens": 330645.0}
+2026-11-02 20:48:03,430 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:48:03,483 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:48:50,684 trainer_step=830 metrics={"entropy": 1.9770827665925026, "epoch": 2.24966078697422, "grad_norm": 0.5904257893562317, "learning_rate": 5.181733457595527e-05, "loss": 1.9818, "mean_token_accuracy": 0.6084762062877417, "num_tokens": 371049.0}
+2026-11-02 20:48:50,684 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:48:50,729 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 20:49:37,990 trainer_step=840 metrics={"entropy": 1.9568640135228634, "epoch": 2.276797829036635, "grad_norm": 0.5927443504333496, "learning_rate": 4.995340167753961e-05, "loss": 1.9528, "mean_token_accuracy": 0.6126550901681185, "num_tokens": 411490.0}
+2026-11-02 20:49:37,990 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:49:38,036 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:50:25,107 trainer_step=850 metrics={"entropy": 1.963822002708912, "epoch": 2.30393487109905, "grad_norm": 0.5533199906349182, "learning_rate": 4.808946877912395e-05, "loss": 1.9504, "mean_token_accuracy": 0.6139041546732187, "num_tokens": 452109.0}
+2026-11-02 20:50:25,108 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:50:25,157 gpu_utilization_percent,memory_used_mb=100, 3157
+2026-11-02 20:51:11,792 trainer_step=860 metrics={"entropy": 1.956254529953003, "epoch": 2.3310719131614652, "grad_norm": 0.5664198994636536, "learning_rate": 4.6225535880708296e-05, "loss": 1.9572, "mean_token_accuracy": 0.6106959693133831, "num_tokens": 492810.0}
+2026-11-02 20:51:11,792 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:51:11,856 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:51:58,976 trainer_step=870 metrics={"entropy": 1.9543066337704658, "epoch": 2.3582089552238807, "grad_norm": 0.5632712841033936, "learning_rate": 4.436160298229264e-05, "loss": 1.9448, "mean_token_accuracy": 0.6096271805465221, "num_tokens": 533199.0}
+2026-11-02 20:51:58,976 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:51:59,032 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:52:45,763 trainer_step=880 metrics={"entropy": 1.911802776902914, "epoch": 2.385345997286296, "grad_norm": 0.509718120098114, "learning_rate": 4.2497670083876986e-05, "loss": 1.9061, "mean_token_accuracy": 0.6174310285598039, "num_tokens": 573717.0}
+2026-11-02 20:52:45,763 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:52:45,818 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:53:32,561 trainer_step=890 metrics={"entropy": 1.9185792952775955, "epoch": 2.412483039348711, "grad_norm": 0.5255867838859558, "learning_rate": 4.0633737185461325e-05, "loss": 1.9212, "mean_token_accuracy": 0.6205085832625628, "num_tokens": 614024.0}
+2026-11-02 20:53:32,561 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:53:32,617 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:54:19,123 trainer_step=900 metrics={"entropy": 1.9334912493824958, "epoch": 2.4396200814111264, "grad_norm": 0.5160297751426697, "learning_rate": 3.876980428704567e-05, "loss": 1.9004, "mean_token_accuracy": 0.6157162539660931, "num_tokens": 654105.0}
+2026-11-02 20:54:19,123 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:54:19,174 gpu_utilization_percent,memory_used_mb=100, 3157
+2026-11-02 20:55:06,347 trainer_step=910 metrics={"entropy": 2.008151438832283, "epoch": 2.4667571234735415, "grad_norm": 0.6049082279205322, "learning_rate": 3.690587138863001e-05, "loss": 2.0283, "mean_token_accuracy": 0.5955790732055902, "num_tokens": 694387.0}
+2026-11-02 20:55:06,347 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:55:06,408 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:55:53,694 trainer_step=920 metrics={"entropy": 1.9512276023626327, "epoch": 2.4938941655359566, "grad_norm": 0.5560808777809143, "learning_rate": 3.504193849021435e-05, "loss": 1.9503, "mean_token_accuracy": 0.6084343537688255, "num_tokens": 734625.0}
+2026-11-02 20:55:53,694 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:55:53,749 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 20:56:41,245 trainer_step=930 metrics={"entropy": 1.9954999536275864, "epoch": 2.5210312075983716, "grad_norm": 0.6264054775238037, "learning_rate": 3.317800559179869e-05, "loss": 2.0032, "mean_token_accuracy": 0.6034984100610018, "num_tokens": 774767.0}
+2026-11-02 20:56:41,245 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:56:41,306 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 20:57:27,888 trainer_step=940 metrics={"entropy": 1.9807500496506691, "epoch": 2.5481682496607867, "grad_norm": 0.5737760663032532, "learning_rate": 3.1314072693383036e-05, "loss": 1.9881, "mean_token_accuracy": 0.6055460024625063, "num_tokens": 814795.0}
+2026-11-02 20:57:27,888 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:57:27,934 gpu_utilization_percent,memory_used_mb=86, 3157
+2026-11-02 20:58:14,642 trainer_step=950 metrics={"entropy": 2.0213750436902047, "epoch": 2.575305291723202, "grad_norm": 0.6216497421264648, "learning_rate": 2.9450139794967385e-05, "loss": 2.0209, "mean_token_accuracy": 0.6024590760469437, "num_tokens": 855240.0}
+2026-11-02 20:58:14,642 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:58:14,685 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:59:01,508 trainer_step=960 metrics={"entropy": 1.9273294433951378, "epoch": 2.6024423337856173, "grad_norm": 0.5281166434288025, "learning_rate": 2.7586206896551727e-05, "loss": 1.9022, "mean_token_accuracy": 0.6156477965414524, "num_tokens": 895405.0}
+2026-11-02 20:59:01,508 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:59:01,555 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 20:59:48,018 trainer_step=970 metrics={"entropy": 1.9148567669093608, "epoch": 2.6295793758480324, "grad_norm": 0.6774641275405884, "learning_rate": 2.5722273998136072e-05, "loss": 1.9045, "mean_token_accuracy": 0.6198975119739771, "num_tokens": 935448.0}
+2026-11-02 20:59:48,020 gpu_mem_allocated_mb=1578.9
+2026-11-02 20:59:48,100 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 21:00:34,656 trainer_step=980 metrics={"entropy": 1.8813889250159264, "epoch": 2.656716417910448, "grad_norm": 0.6123291850090027, "learning_rate": 2.385834109972041e-05, "loss": 1.8837, "mean_token_accuracy": 0.6243537586182356, "num_tokens": 975534.0}
+2026-11-02 21:00:34,656 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:00:34,708 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 21:01:21,483 trainer_step=990 metrics={"entropy": 1.908076386153698, "epoch": 2.683853459972863, "grad_norm": 0.6407666802406311, "learning_rate": 2.1994408201304752e-05, "loss": 1.9073, "mean_token_accuracy": 0.6196071490645408, "num_tokens": 1015301.0}
+2026-11-02 21:01:21,483 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:01:21,535 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:02:08,289 trainer_step=1000 metrics={"entropy": 1.8834648951888084, "epoch": 2.710990502035278, "grad_norm": 0.5673263669013977, "learning_rate": 2.0130475302889097e-05, "loss": 1.8859, "mean_token_accuracy": 0.6215273480862379, "num_tokens": 1055431.0}
+2026-11-02 21:02:08,289 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:02:08,336 gpu_utilization_percent,memory_used_mb=100, 3157
+2026-11-02 21:02:55,353 trainer_step=1010 metrics={"entropy": 1.9435305386781692, "epoch": 2.7381275440976935, "grad_norm": 0.5748416185379028, "learning_rate": 1.826654240447344e-05, "loss": 1.9383, "mean_token_accuracy": 0.6145230636000634, "num_tokens": 1095471.0}
+2026-11-02 21:02:55,354 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:02:55,403 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:03:43,213 trainer_step=1020 metrics={"entropy": 1.859044760465622, "epoch": 2.7652645861601086, "grad_norm": 0.527122437953949, "learning_rate": 1.6402609506057784e-05, "loss": 1.8405, "mean_token_accuracy": 0.6268976215273142, "num_tokens": 1136201.0}
+2026-11-02 21:03:43,213 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:03:43,264 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 21:04:29,817 trainer_step=1030 metrics={"entropy": 1.9240996778011321, "epoch": 2.7924016282225237, "grad_norm": 0.538171112537384, "learning_rate": 1.4538676607642127e-05, "loss": 1.9383, "mean_token_accuracy": 0.614270992949605, "num_tokens": 1176486.0}
+2026-11-02 21:04:29,817 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:04:29,874 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:05:16,484 trainer_step=1040 metrics={"entropy": 1.8430291026830674, "epoch": 2.819538670284939, "grad_norm": 0.5297080874443054, "learning_rate": 1.2674743709226469e-05, "loss": 1.8337, "mean_token_accuracy": 0.6270230311900378, "num_tokens": 1217080.0}
+2026-11-02 21:05:16,484 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:05:16,528 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 21:06:03,285 trainer_step=1050 metrics={"entropy": 1.9409762427210808, "epoch": 2.8466757123473543, "grad_norm": 0.5598315596580505, "learning_rate": 1.0810810810810812e-05, "loss": 1.9556, "mean_token_accuracy": 0.6133751656860114, "num_tokens": 1257741.0}
+2026-11-02 21:06:03,285 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:06:03,339 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:06:49,984 trainer_step=1060 metrics={"entropy": 1.9258965611457826, "epoch": 2.8738127544097694, "grad_norm": 0.6228168606758118, "learning_rate": 8.946877912395154e-06, "loss": 1.9328, "mean_token_accuracy": 0.6167910538613797, "num_tokens": 1298155.0}
+2026-11-02 21:06:49,993 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:06:50,047 gpu_utilization_percent,memory_used_mb=69, 3157
+2026-11-02 21:07:36,813 trainer_step=1070 metrics={"entropy": 1.9076405324041843, "epoch": 2.9009497964721844, "grad_norm": 0.5456613898277283, "learning_rate": 7.082945013979497e-06, "loss": 1.8846, "mean_token_accuracy": 0.6267993416637182, "num_tokens": 1338801.0}
+2026-11-02 21:07:36,813 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:07:36,875 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:08:23,580 trainer_step=1080 metrics={"entropy": 1.8774333208799363, "epoch": 2.9280868385345995, "grad_norm": 0.5438017845153809, "learning_rate": 5.21901211556384e-06, "loss": 1.8617, "mean_token_accuracy": 0.6233410440385342, "num_tokens": 1379216.0}
+2026-11-02 21:08:23,580 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:08:23,632 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:09:09,887 trainer_step=1090 metrics={"entropy": 1.919233326613903, "epoch": 2.955223880597015, "grad_norm": 0.6086330413818359, "learning_rate": 3.3550792171481827e-06, "loss": 1.9139, "mean_token_accuracy": 0.6166226919740438, "num_tokens": 1419305.0}
+2026-11-02 21:09:09,887 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:09:09,937 gpu_utilization_percent,memory_used_mb=99, 3157
+2026-11-02 21:09:56,619 trainer_step=1100 metrics={"entropy": 2.014614963531494, "epoch": 2.98236092265943, "grad_norm": 0.5389241576194763, "learning_rate": 1.4911463187325256e-06, "loss": 2.0092, "mean_token_accuracy": 0.6012064442038536, "num_tokens": 1459238.0}
+2026-11-02 21:09:56,619 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:09:56,667 gpu_utilization_percent,memory_used_mb=98, 3157
+2026-11-02 21:11:30,894 trainer_step=1107 metrics={"epoch": 3.0, "eval_entropy": 1.9161371113480747, "eval_loss": 1.9271706342697144, "eval_mean_token_accuracy": 0.6163296264571112, "eval_num_tokens": 1485314.0, "eval_runtime": 64.375, "eval_samples_per_second": 4.598, "eval_steps_per_second": 4.598}
+2026-11-02 21:11:30,894 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:11:30,946 gpu_utilization_percent,memory_used_mb=96, 3157
+2026-11-02 21:11:31,249 trainer_step=1107 metrics={"epoch": 3.0, "total_flos": 3.509106940763136e+16, "train_loss": 0.6452005400567197, "train_runtime": 1795.7934, "train_samples_per_second": 4.925, "train_steps_per_second": 0.616}
+2026-11-02 21:11:31,249 gpu_mem_allocated_mb=1578.9
+2026-11-02 21:11:31,297 gpu_utilization_percent,memory_used_mb=1, 3157
+2026-11-02 21:12:35,672 trainer_step=1107 metrics={"epoch": 3.0, "eval_entropy": 1.9161371113480747, "eval_loss": 1.9271706342697144, "eval_mean_token_accuracy": 0.6163296264571112, "eval_num_tokens": 1485314.0, "eval_runtime": 64.3699, "eval_samples_per_second": 4.598, "eval_steps_per_second": 4.598}
+2026-11-02 21:12:35,672 gpu_mem_allocated_mb=1578.8
+2026-11-02 21:12:35,723 gpu_utilization_percent,memory_used_mb=97, 3157
+2026-11-02 21:12:36,063 RESULT {"gpu": "NVIDIA GeForce RTX 4050 Laptop GPU", "epochs_completed": 3, "training_examples": 2948, "validation_examples": 296, "sequence_filter_dropped": {"train": 52, "validation": 4}, "train_metrics": {"train_runtime": 1795.7934, "train_samples_per_second": 4.925, "train_steps_per_second": 0.616, "total_flos": 3.509106940763136e+16, "train_loss": 0.6452005400567197}, "validation_metrics": {"eval_loss": 1.9271706342697144, "eval_runtime": 64.3699, "eval_samples_per_second": 4.598, "eval_steps_per_second": 4.598}, "elapsed_seconds": 1860.6007947921753, "peak_vram_mb": 2565.1279296875, "adapter": "models/qlora_adapter_v2", "hyperparameters": {"model_id": "Qwen/Qwen2.5-1.5B-Instruct", "base_model_dir": "models/base/Qwen2.5-1.5B-Instruct", "output_dir": "models/qlora_adapter_v2", "checkpoint_dir": "models/checkpoints_v2", "resume_from_checkpoint": "models/checkpoints/checkpoint-738", "seed": 42, "max_seq_length": 512, "max_train_examples_per_task": 600, "max_eval_examples_per_task": 60, "epochs": 3, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 8, "learning_rate": 0.0002, "warmup_ratio": 0.03, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "gradient_checkpointing": true, "load_in_4bit": true, "bnb_4bit_quant_type": "nf4", "bnb_4bit_use_double_quant": true, "bnb_4bit_compute_dtype": "float16", "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "lora_bias": "none", "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"], "optimizer": "paged_adamw_8bit"}}

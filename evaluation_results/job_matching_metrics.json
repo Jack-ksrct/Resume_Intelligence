@@ -1,0 +1,17 @@
+{
+  "test_split": "candidate_id based; joins by candidate_id and job_id only",
+  "unique_test_candidates": 981,
+  "evaluated_candidate_job_pairs": 12678,
+  "unmatched_ids": 0,
+  "source_skill_score_agreement": {
+    "mae": 0.3276448223043462,
+    "pearson_correlation": 0.1899279986977673,
+    "note": "Agreement with the dataset's supplied skill_score component, not independent ground truth."
+  },
+  "ndcg_at_5_vs_source_label_strength": 0.9055204903146886,
+  "ranked_candidates": 978,
+  "precision_at_k": {
+    "status": "not_informative",
+    "reason": "Every supplied label is positive; the data has no negative relevance class."
+  }
+}

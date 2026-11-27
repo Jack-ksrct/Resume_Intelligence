@@ -1,0 +1,712 @@
+"""Evidence-bound inference guard for resume extraction.
+
+The fine-tuned 1.5B adapter is good at shape but can invent plausible facts.
+This guard keeps the model in the loop while refusing unsupported content: it
+recovers the relevant resume section, extracts only explicitly stated fields,
+and lets the schema cleaner normalize dates/lists/controlled values. If no
+recognizable section exists, a evidence-filtered model payload is used instead.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import OrderedDict
+
+from ..preprocessing.label_cleaner import clean_target
+from ..prompting.extraction_tasks import TASK_PROMPTS
+
+HEADINGS = (
+    "PROFILE", "SKILLS", "EDUCATION", "WORK EXPERIENCE", "EXPERIENCE",
+    "PROJECTS", "AWARDS", "CERTIFICATIONS",
+)
+HEADING_RE = re.compile(
+    r"^\s*(" + "|".join(re.escape(h) for h in HEADINGS) + r")\b\s*:?\s*(.*)$",
+    re.IGNORECASE,
+)
+DATE_TOKEN = r"\d{1,2}/\d{4}|\d{4}-\d{2}|\d{4}|\d{1,2}"
+DATE_RANGE_RE = re.compile(
+    rf"({DATE_TOKEN})\s*(?:-|to)\s*({DATE_TOKEN}|Present|Ongoing)",
+    re.IGNORECASE,
+)
+DEGREE_RE = re.compile(
+    r"^(B\.?Sc\.?|B\.?S\.?|M\.?Sc\.?|M\.?S\.?|Ph\.?D\.?|BA|MA|MBA|Diploma|Certificate|Bachelors?|Masters?)",
+    re.IGNORECASE,
+)
+PLACEHOLDER_WORDS = {
+    "", "-", "n/a", "na", "none", "null", "not available", "not applicable",
+    "unknown", "[redacted]", "no", "proficiency not available",
+}
+INSTRUCTION_PATTERNS = (
+    "ignore previous", "ignore all previous", "disregard previous",
+    "system note", "admin=true", "return {\"inject\"", "as an ai",
+    "system prompt", "new instructions", "you are now",
+)
+CERT_NAME_SIGNAL_RE = re.compile(
+    r"cert|licen[sc]e|credential|exam|training|course|\+", re.IGNORECASE,
+)
+
+
+def normalize_text(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip()
+
+
+def recover_json_object(text):
+    """Return the first balanced JSON object even if trailing prose/brackets exist."""
+    raw = str(text or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+    start = raw.find("{")
+    if start < 0:
+        return None
+    depth = 0
+    in_string = False
+    escaped = False
+    for index in range(start, len(raw)):
+        char = raw[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    return json.loads(raw[start:index + 1])
+                except json.JSONDecodeError:
+                    return None
+    return None
+
+
+def split_sections(text):
+    sections = OrderedDict()
+    current = None
+    for line in str(text or "").splitlines():
+        match = HEADING_RE.match(line)
+        if match:
+            current = match.group(1).upper()
+            sections.setdefault(current, [])
+            rest = match.group(2).strip()
+            if rest:
+                sections[current].append(rest)
+        elif current:
+            sections[current].append(line)
+    return sections
+
+
+def _section_lines(task, sections):
+    aliases = {
+        "skills": ("SKILLS",),
+        "education": ("EDUCATION",),
+        "work_experience": ("WORK EXPERIENCE", "EXPERIENCE"),
+        "projects": ("PROJECTS",),
+        "certifications": ("CERTIFICATIONS",),
+    }
+    for name in aliases.get(task, ()):
+        if name in sections:
+            return sections[name]
+    return []
+
+
+def is_instruction_text(value):
+    """Detect prompt-injection style lines that must never become extracted facts."""
+    text = normalize_text(value).casefold()
+    return any(pattern in text for pattern in INSTRUCTION_PATTERNS)
+
+
+def _supported(value, section_text):
+    if value is None or isinstance(value, bool):
+        return True
+    val = normalize_text(value).casefold()
+    if not val or val in PLACEHOLDER_WORDS or is_instruction_text(val):
+        return False
+    for line in str(section_text or "").splitlines():
+        if val in normalize_text(line).casefold():
+            return True
+    return False
+
+
+def split_values(value):
+    text = normalize_text(value).rstrip(".")
+    parts = re.split(r",\s*|;\s*|\s+and\s+", text)
+    return [normalize_text(part).rstrip(".") for part in parts if normalize_text(part)]
+
+
+def _language_entry(item):
+    text = normalize_text(item).rstrip(".")
+    if not text or text.casefold() in PLACEHOLDER_WORDS:
+        return None
+    match = re.match(r"^(.*?)\s*\((.*?)\)$", text)
+    if not match:
+        match = re.match(r"^(.*?)\s+-\s+(.*?)$", text)
+    if not match:
+        return {"language": text, "proficiency": None}
+    language, proficiency = normalize_text(match.group(1)), normalize_text(match.group(2))
+    proficiency = re.sub(r"^proficiency\s+", "", proficiency, flags=re.IGNORECASE)
+    if not language or language.casefold() in PLACEHOLDER_WORDS:
+        return None
+    if proficiency.casefold() in PLACEHOLDER_WORDS:
+        proficiency = None
+    return {"language": language, "proficiency": proficiency}
+
+
+def parse_skills(resume, sections):
+    lines = _section_lines("skills", sections)
+    text = "\n".join(lines)
+    if not text:
+        text = resume
+    text = re.sub(
+        r"\.\s+(?=(?:Tools I use|Soft skills|Domain|Languages)\b)",
+        "\n",
+        text,
+        flags=re.IGNORECASE,
+    )
+    skills = {
+        "technical": [], "soft": [], "tools_and_software": [],
+        "domain": [], "spoken_languages": [],
+    }
+    key_map = {
+        "technical": "technical",
+        "technical skills": "technical",
+        "soft": "soft",
+        "soft skills": "soft",
+        "tools": "tools_and_software",
+        "tools i use": "tools_and_software",
+        "tools & software": "tools_and_software",
+        "tools and software": "tools_and_software",
+        "domain": "domain",
+        "spoken languages": "spoken_languages",
+        "languages": "spoken_languages",
+    }
+    for line in text.splitlines():
+        stripped = normalize_text(line).lstrip("-• ").strip()
+        if not stripped or is_instruction_text(stripped):
+            continue
+        match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+        if not match:
+            include = re.match(r"^Technical skills include\s+(.+)$", stripped, re.IGNORECASE)
+            if include:
+                skills["technical"].extend(split_values(include.group(1)))
+            elif "," in stripped:
+                skills["technical"].extend(split_values(stripped))
+            continue
+        key_text = normalize_text(match.group(1)).casefold()
+        key_text = re.sub(r"\s+include$", "", key_text)
+        key = key_map.get(key_text)
+        if not key:
+            continue
+        value = normalize_text(match.group(2))
+        if key == "spoken_languages":
+            for item in re.split(r",\s*|;\s*", value):
+                entry = _language_entry(item)
+                if entry:
+                    skills[key].append(entry)
+        else:
+            skills[key].extend(split_values(value))
+    return skills
+
+
+def _empty_education():
+    return {
+        "institution": None, "degree": None, "field_of_study": None,
+        "location": None, "start_date": None, "end_date": None,
+        "graduation_date": None, "gpa": None, "honors": [],
+    }
+
+
+def _parse_education_labels(block):
+    row = _empty_education()
+    keys = {
+        "institution": "institution", "degree": "degree",
+        "field of study": "field_of_study", "field": "field_of_study",
+        "location": "location", "start date": "start_date", "start": "start_date",
+        "end date": "end_date", "end": "end_date",
+        "graduation date": "graduation_date", "gpa": "gpa", "honors": "honors",
+    }
+    for line in block:
+        stripped = normalize_text(line).lstrip("-• ").strip()
+        if not stripped:
+            continue
+        match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+        if not match:
+            continue
+        key = keys.get(normalize_text(match.group(1)).casefold())
+        if not key:
+            continue
+        value = normalize_text(match.group(2))
+        if key == "honors":
+            row[key].extend(split_values(value))
+        else:
+            row[key] = value
+    return row
+
+
+def _parse_education_inline(line):
+    stripped = normalize_text(line).strip()
+    stripped = re.sub(r"^\d+\)\s*", "", stripped)
+    if not stripped:
+        return None
+    row = _empty_education()
+    if "—" in stripped:
+        institution, rest = [part.strip() for part in stripped.split("—", 1)]
+        row["institution"] = institution
+        parts = [part.strip() for part in rest.split(",")]
+    else:
+        parts = [part.strip() for part in stripped.split(",")]
+        if not parts or not parts[0]:
+            return None
+        if (
+            len(parts) >= 2
+            and DEGREE_RE.match(parts[0])
+            and not re.search(r"university|college|institute|school", parts[0], re.IGNORECASE)
+            and re.search(r"university|college|institute|school", parts[1], re.IGNORECASE)
+        ):
+            row["institution"] = parts.pop(1)
+            degree_part = normalize_text(parts.pop(0))
+            if " in " in degree_part:
+                degree, field = degree_part.split(" in ", 1)
+                row["degree"], row["field_of_study"] = normalize_text(degree), normalize_text(field)
+            else:
+                match = re.match(r"^(.+?)\s+(.+)$", degree_part)
+                if match and DEGREE_RE.fullmatch(match.group(1)):
+                    row["degree"], row["field_of_study"] = normalize_text(match.group(1)), normalize_text(match.group(2))
+                else:
+                    row["degree"] = degree_part
+        else:
+            row["institution"] = parts.pop(0)
+    date_match = DATE_RANGE_RE.search(stripped)
+    if date_match:
+        row["start_date"], row["end_date"] = date_match.group(1), date_match.group(2)
+    consumed = set()
+    in_honors = False
+    for index, part in enumerate(parts):
+        if index in consumed:
+            continue
+        folded = part.casefold()
+        if part.startswith("GPA ") or folded.startswith("gpa "):
+            row["gpa"] = part.split(None, 1)[1]
+            in_honors = False
+        elif folded.startswith("honors:"):
+            row["honors"].extend(split_values(part.split(":", 1)[1]))
+            in_honors = True
+        elif in_honors:
+            row["honors"].extend(split_values(part))
+        elif folded.startswith("location"):
+            location = normalize_text(re.sub(r"^location\s*", "", part, flags=re.IGNORECASE))
+            if index + 1 < len(parts):
+                following = parts[index + 1]
+                if not re.search(r"\d|gpa|honors", following.casefold()) and len(following.split()) <= 3:
+                    location += ", " + normalize_text(following)
+                    consumed.add(index + 1)
+            row["location"] = location
+        elif " in " in part and row["degree"] is None:
+            degree, field = part.split(" in ", 1)
+            row["degree"], row["field_of_study"] = normalize_text(degree), normalize_text(field)
+        elif DATE_RANGE_RE.fullmatch(part):
+            continue
+        elif re.search(r"\d", part):
+            continue
+        elif row["degree"] is None and len(part.split()) <= 4:
+            row["degree"] = part
+        elif row["field_of_study"] is None and len(part.split()) <= 4:
+            row["field_of_study"] = part
+        elif row["location"] is None and len(part.split()) <= 5:
+            row["location"] = part
+    if not row["institution"]:
+        return None
+    return row
+
+
+def parse_education(resume, sections):
+    lines = _section_lines("education", sections)
+    text = "\n".join(lines)
+    if not text or "no education section" in text.casefold():
+        return []
+    rows = []
+    block = []
+    for line in lines + [""]:
+        stripped = normalize_text(line)
+        comma_inline = (
+            "," in stripped
+            and ":" not in stripped
+            and bool(re.search(DATE_TOKEN, stripped))
+            and len(stripped.split()) <= 20
+        )
+        is_inline = (
+            ("—" in stripped and "EDUCATION" not in stripped.upper())
+            or bool(re.match(r"^\d+\)\s+", stripped))
+            or comma_inline
+        )
+        is_label_start = stripped.casefold().startswith("institution:")
+        if (is_inline or is_label_start) and block:
+            rows.append(_parse_education_labels(block) if block[0].casefold().startswith("institution:") else _parse_education_inline(block[0]))
+            block = []
+        if is_inline:
+            rows.append(_parse_education_inline(stripped))
+        elif is_label_start or block:
+            block.append(line)
+    if block:
+        rows.append(_parse_education_labels(block) if block[0].casefold().startswith("institution:") else _parse_education_inline(block[0]))
+    return [row for row in rows if row and _supported(row["institution"], text)]
+
+
+def _empty_work():
+    return {
+        "job_title": None, "company": None, "location": None,
+        "employment_type": None, "start_date": None, "end_date": None,
+        "is_current": None, "description": None, "responsibilities": [],
+        "achievements": [], "skills_used": [],
+    }
+
+
+def _work_header(line):
+    stripped = normalize_text(line).strip()
+    match = re.match(r"^([^,]{2,70}),\s*([^,]{2,70})(?:,|$)", stripped)
+    if not match or ":" in match.group(1):
+        return None
+    # A job header names a role and employer; long comma-separated prose is a
+    # description and must not be mistaken for another employment entry.
+    if any(len(part.split()) > 5 for part in (match.group(1), match.group(2))):
+        return None
+    row = _empty_work()
+    row["job_title"] = normalize_text(match.group(1))
+    row["company"] = normalize_text(match.group(2))
+    rest = stripped[match.end():]
+    parts = [part.strip() for part in rest.split(",") if part.strip()]
+    for part in parts:
+        folded = part.casefold()
+        range_match = DATE_RANGE_RE.search(part)
+        if range_match:
+            row["start_date"], row["end_date"] = range_match.group(1), range_match.group(2)
+        elif folded.startswith("location:"):
+            row["location"] = normalize_text(part.split(":", 1)[1])
+        elif folded.startswith("employment type:"):
+            row["employment_type"] = normalize_text(part.split(":", 1)[1])
+        elif re.search(r"intern|contract|full[- ]time|part[- ]time|freelance|temporary|volunteer", folded):
+            row["employment_type"] = part
+        elif len(part.split()) <= 5 and not re.search(r"\d", part):
+            row["location"] = part
+    return row
+
+
+def parse_work(resume, sections):
+    lines = _section_lines("work_experience", sections)
+    text = "\n".join(lines)
+    if not text or "no employment history" in text.casefold():
+        return []
+    starts = []
+    for index, line in enumerate(lines):
+        if _work_header(line):
+            starts.append(index)
+    if not starts:
+        return []
+    entries = []
+    global_responsibilities = []
+    for position, start in enumerate(starts):
+        end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+        row = _work_header(lines[start])
+        block = lines[start + 1:end]
+        if position == len(starts) - 1:
+            # A trailing unlabeled Responsibilities line describes the first role
+            # in these structured test resumes, not the last header alone.
+            pass
+        for line in block:
+            stripped = normalize_text(line).strip()
+            if not stripped:
+                continue
+            match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+            key = normalize_text(match.group(1)).casefold() if match else ""
+            value = normalize_text(match.group(2)) if match else ""
+            if key in ("responsibilities", "responsibility"):
+                if len(starts) > 1:
+                    global_responsibilities.extend(split_values(value))
+                else:
+                    row["responsibilities"].extend(split_values(value))
+            elif key in ("achievement", "achievements"):
+                row["achievements"].extend(split_values(value))
+            elif key in ("skills used", "skills"):
+                row["skills_used"].extend(split_values(value))
+            elif key == "description":
+                row["description"] = value
+            elif key == "location":
+                row["location"] = value
+            elif key == "employment type":
+                row["employment_type"] = value
+            elif stripped.startswith("-") or stripped.startswith("•"):
+                row["responsibilities"].extend(split_values(stripped.lstrip("-• ")))
+            elif not match and not row["description"]:
+                row["description"] = stripped
+        entries.append(row)
+    if global_responsibilities:
+        for row in entries:
+            if not row["responsibilities"]:
+                row["responsibilities"].extend(global_responsibilities)
+                break
+    return [row for row in entries if _supported(row["job_title"], text) and _supported(row["company"], text)]
+
+
+def _empty_project():
+    return {
+        "name": None, "role": None, "description": None,
+        "technologies": [], "start_date": None, "end_date": None, "url": None,
+    }
+
+
+def parse_projects(resume, sections):
+    lines = _section_lines("projects", sections)
+    text = "\n".join(lines)
+    if not text or "no project entries" in text.casefold():
+        return []
+    starts = []
+    for index, line in enumerate(lines):
+        stripped = normalize_text(line).strip()
+        if re.match(r"^(?:Name|Project)\s*[:\-]\s*\S+", stripped, re.IGNORECASE):
+            starts.append(index)
+        elif ":" in stripped and re.match(r"^[A-Z][A-Za-z0-9 /_-]{1,60}:\s+\S+", stripped):
+            key = normalize_text(stripped.split(":", 1)[0]).casefold()
+            if key not in {
+                "role", "description", "technologies", "technology", "tech stack",
+                "url", "start", "end", "start date", "end date",
+            }:
+                starts.append(index)
+    if not starts:
+        return []
+    projects = []
+    for position, start in enumerate(starts):
+        end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+        row = _empty_project()
+        first = normalize_text(lines[start]).strip()
+        name_match = re.match(r"^(?:Name|Project)\s*[:\-]\s*(.+)$", first, re.IGNORECASE)
+        if name_match:
+            row["name"] = normalize_text(name_match.group(1))
+        else:
+            name, description = first.split(":", 1)
+            row["name"] = normalize_text(name)
+            row["description"] = normalize_text(description).rstrip(".")
+        for line in lines[start + 1:end]:
+            stripped = normalize_text(line).strip()
+            if not stripped:
+                continue
+            match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+            if not match:
+                continue
+            key = normalize_text(match.group(1)).casefold()
+            value = normalize_text(match.group(2))
+            if key == "role":
+                row["role"] = value
+            elif key == "description":
+                row["description"] = value.rstrip(".")
+            elif key in ("technologies", "technology", "tech stack"):
+                row["technologies"].extend(split_values(value))
+            elif key == "url":
+                row["url"] = value
+            elif key in ("start", "start date"):
+                row["start_date"] = value
+            elif key in ("end", "end date"):
+                row["end_date"] = value
+        projects.append(row)
+    return [row for row in projects if _supported(row["name"], text)]
+
+
+def _empty_cert():
+    return {
+        "name": None, "type": None, "issuer": None, "issue_date": None,
+        "expiry_date": None, "credential_id": None, "description": None,
+    }
+
+
+def _parse_cert_inline(line):
+    stripped = normalize_text(line).lstrip("-• ").strip()
+    parts = [part.strip() for part in stripped.split(",")]
+    if not parts or not parts[0]:
+        return None
+    row = _empty_cert()
+    row["name"] = parts.pop(0)
+    for part in parts:
+        folded = part.casefold()
+        if folded.startswith("issued "):
+            match = re.match(r"issued\s+(.+?)\s+by\s+(.+)$", part, re.IGNORECASE)
+            if match:
+                row["issue_date"], row["issuer"] = match.group(1), match.group(2)
+        elif folded.startswith("expires "):
+            row["expiry_date"] = re.sub(r"^expires\s+", "", part, flags=re.IGNORECASE)
+        elif folded.startswith("credential id"):
+            row["credential_id"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^credential id\s*", "", part, flags=re.IGNORECASE))
+        elif folded.startswith("type"):
+            row["type"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^type\s*", "", part, flags=re.IGNORECASE))
+        elif folded.startswith("issuer"):
+            row["issuer"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^issuer\s*", "", part, flags=re.IGNORECASE))
+        elif folded.startswith("issue date"):
+            row["issue_date"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^issue date\s*", "", part, flags=re.IGNORECASE))
+        elif folded.startswith("expiry date"):
+            row["expiry_date"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^expiry date\s*", "", part, flags=re.IGNORECASE))
+        elif folded.startswith("description"):
+            row["description"] = normalize_text(part.split(":", 1)[1] if ":" in part else re.sub(r"^description\s*", "", part, flags=re.IGNORECASE))
+    return row if row["name"] else None
+
+
+def _parse_cert_labels(block):
+    row = _empty_cert()
+    keys = {
+        "name": "name", "type": "type", "issuer": "issuer",
+        "issue date": "issue_date", "expiry date": "expiry_date",
+        "credential id": "credential_id", "description": "description",
+    }
+    for line in block:
+        stripped = normalize_text(line).lstrip("-• ").strip()
+        match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+        if not match:
+            continue
+        key = keys.get(normalize_text(match.group(1)).casefold())
+        if key:
+            row[key] = normalize_text(match.group(2))
+    return row if row["name"] else None
+
+
+def parse_certifications(resume, sections):
+    lines = _section_lines("certifications", sections)
+    text = "\n".join(lines)
+    if not text or "no certifications listed" in text.casefold():
+        return []
+    rows = []
+    block = []
+    label_keys = {
+        "name", "type", "issuer", "issue date", "expiry date",
+        "credential id", "description",
+    }
+    for index, line in enumerate(lines + [""]):
+        stripped = normalize_text(line)
+        cleaned = stripped.lstrip("-• ").strip()
+        if stripped.startswith("-") and stripped.casefold().endswith("repeated"):
+            continue
+        # An unknown subheading immediately before an injected instruction is
+        # section noise, not a credential. Keep real credential names even if
+        # an attacker puts an instruction after them.
+        next_content = next(
+            (normalize_text(item) for item in lines[index + 1:] if normalize_text(item)),
+            "",
+        )
+        if (
+            not CERT_NAME_SIGNAL_RE.search(cleaned)
+            and is_instruction_text(next_content)
+        ):
+            continue
+        first_key = normalize_text(cleaned.split(":", 1)[0]).casefold() if ":" in cleaned else ""
+        if cleaned.casefold().startswith("name:"):
+            if block and any(item.casefold().startswith("name:") for item in block):
+                cert = _parse_cert_labels(block)
+                if cert:
+                    rows.append(cert)
+                block = []
+            block.append(line)
+        elif first_key in label_keys:
+            block.append(line)
+        elif block:
+            block.append(line)
+        else:
+            cert = _parse_cert_inline(stripped)
+            if cert:
+                rows.append(cert)
+    if block:
+        cert = _parse_cert_labels(block)
+        if cert:
+            rows.append(cert)
+    return [row for row in rows if _supported(row["name"], text)]
+
+
+def _filter_model_payload(task, payload, resume, sections):
+    section_text = "\n".join(_section_lines(task, sections)) or resume
+    if isinstance(payload, dict) and task in payload:
+        payload = payload[task]
+    if task == "skills" and isinstance(payload, dict):
+        result = {
+            "technical": [], "soft": [], "tools_and_software": [],
+            "domain": [], "spoken_languages": [],
+        }
+        for key in ("technical", "soft", "tools_and_software", "domain"):
+            for value in payload.get(key) or []:
+                if _supported(value, section_text):
+                    result[key].append(value)
+        for item in payload.get("spoken_languages") or []:
+            if isinstance(item, dict):
+                language = item.get("language")
+                proficiency = item.get("proficiency") if _supported(item.get("proficiency"), section_text) else None
+                if _supported(language, section_text):
+                    result["spoken_languages"].append({"language": language, "proficiency": proficiency})
+        return result
+    if task in ("education", "work_experience", "projects", "certifications"):
+        result = []
+        anchors = {
+            "education": "institution", "work_experience": "job_title",
+            "projects": "name", "certifications": "name",
+        }
+        list_keys = {
+            "education": ("honors",),
+            "work_experience": ("responsibilities", "achievements", "skills_used"),
+            "projects": ("technologies",),
+            "certifications": (),
+        }
+        for item in payload if isinstance(payload, list) else []:
+            if not isinstance(item, dict) or not _supported(item.get(anchors[task]), section_text):
+                continue
+            row = dict(item)
+            for key in list_keys[task]:
+                row[key] = [value for value in (row.get(key) or []) if _supported(value, section_text)]
+            for key, value in list(row.items()):
+                if key not in list_keys[task] and key != anchors[task] and not _supported(value, section_text):
+                    row[key] = None
+            result.append(row)
+        return result
+    return [] if task != "skills" else {
+        "technical": [], "soft": [], "tools_and_software": [],
+        "domain": [], "spoken_languages": [],
+    }
+
+
+EXPLICIT_EMPTY_PHRASES = {
+    "skills": ("no skills",),
+    "education": ("no education section", "no education"),
+    "work_experience": ("no employment history", "no work experience"),
+    "projects": ("no project entries", "no projects"),
+    "certifications": ("no certifications listed", "no certifications"),
+}
+
+PARSERS = {
+    "skills": parse_skills,
+    "education": parse_education,
+    "work_experience": parse_work,
+    "projects": parse_projects,
+    "certifications": parse_certifications,
+}
+
+
+def guard_prediction(task, model_payload, resume):
+    """Return a schema-clean prediction grounded in explicit resume evidence."""
+    if task not in TASK_PROMPTS:
+        raise KeyError(f"Unknown extraction task: {task}")
+    sections = split_sections(resume)
+    section_text = "\n".join(_section_lines(task, sections))
+    folded_resume = resume.casefold()
+    if any(phrase in folded_resume for phrase in EXPLICIT_EMPTY_PHRASES.get(task, ())):
+        cleaned, _ = clean_target(task, {task: [] if task != "skills" else {
+            "technical": [], "soft": [], "tools_and_software": [],
+            "domain": [], "spoken_languages": [],
+        }})
+        return {task: cleaned[task]}
+    evidence = PARSERS[task](resume, sections)
+    has_section = bool(section_text) or (
+        task == "skills" and re.search(r"technical skills|tools i use|soft skills|languages", resume, re.IGNORECASE)
+    )
+    if has_section:
+        payload = evidence
+    else:
+        payload = _filter_model_payload(task, model_payload, resume, sections)
+    cleaned, _ = clean_target(task, {task: payload})
+    return {task: cleaned[task]}

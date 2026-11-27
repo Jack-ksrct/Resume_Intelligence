@@ -1,0 +1,101 @@
+from .skill_matcher import extract_skills
+from .scoring import score_skills
+
+IMPROVEMENT_THRESHOLD = 90.0
+MAX_SUGGESTIONS = 8
+
+SKILL_GROUPS = (
+    (
+        "Programming languages",
+        {"python", "java", "javascript", "typescript", "c++", "c#", "go", "golang", "rust", "ruby", "php", "swift", "kotlin", "scala", "r", "bash", "powershell", "html", "css"},
+    ),
+    (
+        "Frameworks & AI",
+        {"pytorch", "tensorflow", "keras", "scikit-learn", "transformers", "langchain", "react", "node.js", "express", "django", "flask", "fastapi", "spring", ".net"},
+    ),
+    (
+        "Data & analytics",
+        {"sql", "pandas", "numpy", "scipy", "xgboost", "lightgbm", "spark", "pyspark", "hadoop", "excel", "power bi", "tableau", "looker", "postgresql", "mysql", "sqlite", "oracle", "sql server", "mongodb", "redis", "cassandra", "dynamodb", "snowflake", "bigquery"},
+    ),
+    (
+        "Tools & platforms",
+        {"aws", "azure", "gcp", "docker", "kubernetes", "terraform", "ansible", "git", "github actions", "jenkins", "linux", "airflow", "mlflow"},
+    ),
+    (
+        "People & work skills",
+        {"communication", "leadership", "teamwork", "collaboration", "problem solving", "critical thinking", "time management", "adaptability", "mentoring"},
+    ),
+)
+
+AREA_ADVICE = {
+    "Programming languages": "add a short bullet showing where you used it, if truthful",
+    "Frameworks & AI": "add a project or work bullet naming what you built with it, if truthful",
+    "Data & analytics": "add a bullet showing the data task or tool you used, if truthful",
+    "Tools & platforms": "add a bullet showing how you used it in a role or project, if truthful",
+    "People & work skills": "add a brief example from a role or project, if truthful",
+    "Other skills": "add a concise, truthful example in the relevant section",
+}
+
+
+def _skill_area(skill):
+    folded = skill.strip().casefold()
+    for area, terms in SKILL_GROUPS:
+        if folded in terms:
+            return area
+    return "Other skills"
+
+
+def build_improvement_suggestions(score, threshold=IMPROVEMENT_THRESHOLD, max_items=MAX_SUGGESTIONS):
+    """Build grounded next steps only when overlap is below the threshold.
+
+    Suggestions use only skills detected by the lexical matcher. They never
+    claim that the candidate has a missing skill, and they do not alter the
+    score.
+    """
+    percentage = float(score.get("percentage") or 0)
+    missing = [str(item).strip() for item in score.get("missing", []) if str(item).strip()]
+    matched = [str(item).strip() for item in score.get("matched", []) if str(item).strip()]
+    if percentage >= threshold:
+        return {"triggered": False, "threshold": threshold, "percentage": percentage, "items": []}
+
+    items = []
+    if matched:
+        items.append("Keep " + ", ".join(matched[:4]) + " prominent; these skills are already detected in your resume.")
+    if not missing:
+        items.append(
+            "No job skills were detected by the lexical matcher. Review the role brief manually; "
+            "no grounded skill suggestion can be made."
+        )
+    else:
+        shown = missing[:max_items]
+        for skill in shown:
+            advice = AREA_ADVICE[_skill_area(skill)]
+            items.append(
+                f"{skill} — {advice}. If you have not used it, list it as a learning goal "
+                "instead of resume experience."
+            )
+        if len(missing) > len(shown):
+            items.append(
+                f"Another {len(missing) - len(shown)} missing skills are not shown. "
+                "Review the full gap list above before editing your resume."
+            )
+    return {
+        "triggered": True,
+        "threshold": threshold,
+        "percentage": percentage,
+        "basis": "missing skills detected in the job brief",
+        "items": items,
+    }
+
+
+def match(resume_text, job_text):
+    req = extract_skills(job_text)
+    have = extract_skills(resume_text)
+    result = {
+        "resume_skills": have,
+        "job_skills": req,
+        **score_skills(have, req),
+        "note": "Lexical skill overlap; not a hiring decision.",
+    }
+    result["improvement"] = build_improvement_suggestions(result)
+    return result

@@ -1,0 +1,175 @@
+{
+  "system": "qlora",
+  "n": 25,
+  "task_counts": {
+    "certifications": 5,
+    "education": 5,
+    "projects": 5,
+    "skills": 5,
+    "work_experience": 5
+  },
+  "max_new_tokens": 768,
+  "adapter_dir": "models/qlora_adapter_v2",
+  "seed": 42,
+  "json_validity": 1.0,
+  "metrics": {
+    "precision": 0.45454545454545453,
+    "recall": 0.31496062992125984,
+    "f1": 0.37209302325581395,
+    "exact_sample_match": 0.32,
+    "exact_field_match": 0.22857142857142856,
+    "field_count": 350
+  },
+  "records": [
+    {
+      "task": "certifications",
+      "json_valid": true,
+      "prediction": "{\"certifications\": [{\"name\": \"Certified Business Analyst Professional\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"Google Analytics Advanced\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}",
+      "reference": "{\"certifications\": [{\"name\": \"Google Analytics Advanced\", \"type\": null, \"issuer\": \"Google Academy\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"Certified Business Analyst Professional\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"ISEB certified\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}"
+    },
+    {
+      "task": "certifications",
+      "json_valid": true,
+      "prediction": "{\"certifications\": [{\"name\": \"Oracle 12c Database Administrator (OCA) License\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}",
+      "reference": "{\"certifications\": [{\"name\": \"Oracle 12c Database Administrator (OCA) License\", \"type\": \"License\", \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"AWS SOLUTION ARCHITECT\", \"type\": null, \"issuer\": null, \"issue_date\": \"On-going\", \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}"
+    },
+    {
+      "task": "certifications",
+      "json_valid": true,
+      "prediction": "{\"certifications\": []}",
+      "reference": "{\"certifications\": []}"
+    },
+    {
+      "task": "certifications",
+      "json_valid": true,
+      "prediction": "{\"certifications\": []}",
+      "reference": "{\"certifications\": []}"
+    },
+    {
+      "task": "certifications",
+      "json_valid": true,
+      "prediction": "{\"certifications\": []}",
+      "reference": "{\"certifications\": []}"
+    },
+    {
+      "task": "education",
+      "json_valid": true,
+      "prediction": "{\"education\": [{\"institution\": \"KLN Polytechnic College\", \"degree\": \"Diploma\", \"field_of_study\": null, \"location\": \"Madurai\", \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2003\", \"gpa\": \"64.42%\", \"honors\": \"[REDACTED]\"}]}",
+      "reference": "{\"education\": [{\"institution\": \"KLN Polytechnic College, Madurai\", \"degree\": \"Diploma\", \"field_of_study\": \"Mechanical Engineering\", \"location\": \"Madurai\", \"start_date\": \"2003\", \"end_date\": \"2006\", \"graduation_date\": \"2006\", \"gpa\": \"64.42 %\", \"honors\": [\"first class\"]}, {\"institution\": \"Ambika Matric Higher Sec School, Madurai\", \"degree\": \"SSLC\", \"field_of_study\": null, \"location\": \"Madurai\", \"start_date\": null, \"end_date\": \"2003\", \"graduation_date\": \"2003\", \"gpa\": \"69.45 %\", \"honors\": []}]}"
+    },
+    {
+      "task": "education",
+      "json_valid": true,
+      "prediction": "{\"education\": [{\"institution\": \"IIIT D&M Kancheepuram\", \"degree\": \"B.Tech\", \"field_of_study\": \"Electronics/Telecommunication\", \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2019\", \"gpa\": null, \"honors\": []}]}",
+      "reference": "{\"education\": [{\"institution\": \"IIIT D&M Kancheepuram\", \"degree\": \"B.Tech\", \"field_of_study\": \"Electronics/Telecommunication\", \"location\": \"Chennai\", \"start_date\": null, \"end_date\": \"2019\", \"graduation_date\": \"2019\", \"gpa\": null, \"honors\": []}]}"
+    },
+    {
+      "task": "education",
+      "json_valid": true,
+      "prediction": "{\"education\": [{\"institution\": \"UK Board\", \"degree\": \"Intermediate\", \"field_of_study\": null, \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2014\", \"gpa\": \"61%\", \"honors\": []}, {\"institution\": \"UK Board\", \"degree\": \"High School\", \"field_of_study\": null, \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2012\", \"gpa\": \"66%\", \"honors\": []}]}",
+      "reference": "{\"education\": [{\"institution\": \"College of IMS Institute of Technology Roorkee\", \"degree\": \"Diploma\", \"field_of_study\": \"Electrical Engineering\", \"location\": \"Roorkee\", \"start_date\": null, \"end_date\": null, \"graduation_date\": null, \"gpa\": \"73%\", \"honors\": []}, {\"institution\": \"UK Board\", \"degree\": \"Intermediate\", \"field_of_study\": \"PCM\", \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2014\", \"gpa\": \"61.%\", \"honors\": []}, {\"institution\": \"UK Board\", \"degree\": \"High School\", \"field_of_study\": null, \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2012\", \"gpa\": \"66%\", \"honors\": []}]}"
+    },
+    {
+      "task": "education",
+      "json_valid": true,
+      "prediction": "{\"education\": []}",
+      "reference": "{\"education\": []}"
+    },
+    {
+      "task": "education",
+      "json_valid": true,
+      "prediction": "{\"education\": []}",
+      "reference": "{\"education\": [{\"institution\": null, \"degree\": \"Bachelor of Business Administration\", \"field_of_study\": null, \"location\": null, \"start_date\": null, \"end_date\": null, \"graduation_date\": null, \"gpa\": null, \"honors\": []}]}"
+    },
+    {
+      "task": "projects",
+      "json_valid": true,
+      "prediction": "{\"projects\": []}",
+      "reference": "{\"projects\": []}"
+    },
+    {
+      "task": "projects",
+      "json_valid": true,
+      "prediction": "{\"projects\": []}",
+      "reference": "{\"projects\": []}"
+    },
+    {
+      "task": "projects",
+      "json_valid": true,
+      "prediction": "{\"projects\": []}",
+      "reference": "{\"projects\": []}"
+    },
+    {
+      "task": "projects",
+      "json_valid": true,
+      "prediction": "{\"projects\": []}",
+      "reference": "{\"projects\": []}"
+    },
+    {
+      "task": "projects",
+      "json_valid": true,
+      "prediction": "{\"projects\": [{\"name\": \"EPIC PHASE 1 OF THE NEW NGL SUPPORT CAMPUS\", \"role\": null, \"description\": null, \"technologies\": [], \"start_date\": null, \"end_date\": null, \"url\": null}, {\"name\": \"Qatar Petroluem No-3774\", \"role\": null, \"description\": null, \"technologies\": [], \"start_date\": null, \"end_date\": null, \"url\": null}]}",
+      "reference": "{\"projects\": [{\"name\": \"M/E1314 MANITANENCE OF ELECTRICAL MOTARS\", \"role\": null, \"description\": \"Organisation: S.R ELECTRICALS CHENNAI; Place: MEENAKSHI THERMAL POWER PLANT (NELLORE)\", \"technologies\": [], \"start_date\": null, \"end_date\": \"3 MONTHS\", \"url\": null}, {\"name\": \"TA-MEM/121 MANITANENCE OF MOTORS\", \"role\": null, \"description\": \"Organisation: S.R ELECTRICALS CHENNAI; Place: THIRU AAROON SUGAR FACTORY\", \"technologies\": [], \"start_date\": null, \"end_date\": \"7 MONTHS\", \"url\": null}, {\"name\": \"EPIC PHASE 1 OF THE NEW NGL SUPPORT CAMPUS\", \"role\": null, \"description\": \"Organisation: VOLTAGE ENGINEERING LIMITED. QATAR; Place: QATAR PETROLEUM-MESAIEED\", \"technologies\": [], \"start_date\": null, \"end_date\": \"11 MONTHS\", \"url\": null}]}"
+    },
+    {
+      "task": "skills",
+      "json_valid": true,
+      "prediction": "{\"skills\": {\"technical\": [\"accounting\", \"book\", \"budget preparation\", \"contracts\", \"cost analysis\", \"credit\", \"clients\", \"debits\", \"documentation\", \"financing\", \"financial statements\", \"HR\", \"inspections\", \"inventory\", \"models\", \"payroll\", \"pricing\", \"sales\", \"taxes\"], \"tools_and_software\": [\"Oracle 8I\", \"Developer 2000\", \"Tally\", \"MS Office\", \"Windows 9.x\", \"XP\", \"Photoshop\", \"Illustrator\", \"Pagemaker\", \"Macro Media Director\", \"Auditing\", \"Banking\", \"Cashiers\", \"Petty cash\", \"Sales invoices\", \"Purchase invoices\", \"Journal\", \"Banking\", \"Bank statements\", \"Inventory\", \"Inventory control\", \"Reporting\", \"Models\", \"Payroll\", \"Pricing\", \"Sales\", \"Taxation\", \"Video editing\"], \"domain\": [], \"soft\": [\"flexibility\", \"flexible\", \"Honesty\", \"Sincerity\", \"Positive attitude\"], \"spoken_languages\": []}}",
+      "reference": "{\"skills\": {\"technical\": [\"Accounting\", \"Account reconciliations\", \"Accounts receivables\", \"Auditing\", \"Banking\", \"Bookkeeping\", \"Budget preparation\", \"Cost analysis\", \"Financial statements\", \"Financial management\", \"Inventory control\", \"MIS reporting\", \"Payroll\", \"Tax\", \"Video Editing\", \"Audio Editing\"], \"tools_and_software\": [\"DOS\", \"Windows 9.x\", \"XP\", \"MS Office\", \"Oracle\", \"Tally\", \"Adobe Photoshop\", \"Adobe Illustrator\", \"Pagemaker\", \"Macro Media Director\", \"Oracle 8I\", \"Developer 2000\", \"3d Inifnative\"], \"domain\": [\"Accounting\", \"Finance\", \"Inventory\", \"Tax\", \"Payroll\"], \"soft\": [\"Flexible\"], \"spoken_languages\": []}}"
+    },
+    {
+      "task": "skills",
+      "json_valid": true,
+      "prediction": "{\"skills\": {\"technical\": [\"Site engineering\", \"Project estimation\", \"Method statements\", \"Time schedules\", \"Technical submittals\"], \"tools_and_software\": [\"AutoCAD R14\", \"Basic MS Office (Word, Excel, PowerPoint)\"], \"domain\": [], \"soft\": [\"Adaptability\", \"Confidence\", \"Hardworking\", \"Willingness to learn\", \"Listening\", \"Traveling\"], \"spoken_languages\": [{\"language\": \"English\", \"proficiency\": null}, {\"language\": \"Hindi\", \"proficiency\": null}]}}",
+      "reference": "{\"skills\": {\"technical\": [\"Civil Engineering\", \"Project Execution\", \"Construction\", \"Site Engineering\", \"Project Estimation\", \"Site Work Estimation\", \"Execution\", \"Coordination\", \"Drawing Approvals\", \"Technical Submittals\", \"AutoCAD R14\"], \"tools_and_software\": [\"Win7\", \"Win8\", \"Win10\", \"MS Office\", \"Word\", \"Excel\", \"PowerPoint\", \"AutoCAD R14\"], \"domain\": [\"Construction\", \"Site Execution\", \"Commercial Residential Project\", \"Weir Construction\", \"Intake Retaining Wall\", \"Raft Tunnel\", \"Power House Construction\"], \"soft\": [\"Ambitious strengths\", \"Hard-working\", \"Sincere\", \"Confident\", \"Willingness to adapt changes\"], \"spoken_languages\": [{\"language\": \"Hindi\", \"proficiency\": null}, {\"language\": \"English\", \"proficiency\": null}]}}"
+    },
+    {
+      "task": "skills",
+      "json_valid": true,
+      "prediction": "{\"skills\": {\"technical\": [\"GIS\", \"SAP2000\", \"StruCalc\", \"ETABS\", \"AutoCad\", \"MicroStation\", \"Civil 3D\", \"C++\", \"Matlab\", \"InfoWater\"], \"tools_and_software\": [], \"domain\": [], \"soft\": [], \"spoken_languages\": []}}",
+      "reference": "{\"skills\": {\"technical\": [\"GIS\", \"SAP2000\", \"StruCalc\", \"ETABS\", \"AutoCad\", \"MicroStation\", \"Civil 3D\", \"C++\", \"Matlab\", \"InfoWater\"], \"tools_and_software\": [\"Microsoft Office\"], \"domain\": [], \"soft\": [], \"spoken_languages\": []}}"
+    },
+    {
+      "task": "skills",
+      "json_valid": true,
+      "prediction": "{\"skills\": {\"technical\": [\"Lotus 1-2-3\", \"Corel Quattro Pro\", \"WordPerfect\", \"Microsoft Access\"], \"tools_and_software\": [\"Lotus 1-2-3\", \"Corel Quattro Pro\", \"WordPerfect\", \"Microsoft Access\"], \"domain\": [], \"soft\": [], \"spoken_languages\": []}}",
+      "reference": "{\"skills\": {\"technical\": [], \"tools_and_software\": [\"Lotus 1-2-3\", \"Corel Quattro Pro\", \"WordPerfect\", \"Microsoft Access\"], \"domain\": [\"Accounting\", \"Forensic accounting\", \"Financial analysis\", \"Money laundering investigations\", \"Civil forfeiture\", \"Financial investigations\"], \"soft\": [], \"spoken_languages\": []}}"
+    },
+    {
+      "task": "skills",
+      "json_valid": true,
+      "prediction": "{\"skills\": {\"technical\": [\"Engineering\", \"Site supervision\", \"Waste infrastructure\", \"Structural engineering\", \"Carrying out site audits\", \"Estimating techniques\", \"Architectural design\", \"Tunnelling specialist\", \"Engineering concepts\"], \"tools_and_software\": [], \"domain\": [\"Infrastructure\", \"Utilities\", \"Geotechnical\", \"Structural\", \"Highways\", \"Drainage\", \"Flood prevention\"], \"soft\": [\"Customer focused\", \"Financial management\", \"People management\", \"Quality assurance\", \"Conducting research\", \"Risk assessments\", \"HSE reviews\", \"Planning regulations\", \"Problem solving\", \"Professional manner\", \"Safety conscious\", \"Can handle stress\", \"Attention to detail\", \"Logical thinker\", \"Communication skills\"], \"spoken_languages\": []}}",
+      "reference": "{\"skills\": {\"technical\": [\"Site supervision\", \"Waste infrastructure\", \"Structural engineering\", \"Carrying out site audits\", \"Estimating techniques\", \"Architectural design\", \"Tunnelling specialist\", \"Engineering concepts\"], \"tools_and_software\": [\"Civils 3D\", \"AutoTrack\", \"PDS Sign/Line\", \"AutoSign\", \"WINDES\"], \"domain\": [\"Financial management\", \"Quality assurance\", \"Risk assessments\", \"HSE reviews\", \"Planning regulations\"], \"soft\": [\"Customer focused\", \"People management\", \"Conducting research\", \"Problem solving\", \"Professional manner\", \"Safety conscious\", \"Can handle stress\", \"Always pro-active\", \"Attention to detail\", \"Logical thinker\", \"Communication skills\"], \"spoken_languages\": []}}"
+    },
+    {
+      "task": "work_experience",
+      "json_valid": true,
+      "prediction": "{\"work_experience\": [{\"job_title\": \"SAP BASIS ADMINISTRATOR\", \"company\": null, \"location\": \"Orlando, FL\", \"employment_type\": null, \"start_date\": \"08/2021\", \"end_date\": \"CURRENT\", \"is_current\": true, \"description\": null, \"responsibilities\": [\"Successfully installed and configured ECC 6.0, BW 7.0 and Solution Manager 7.0 on Sandbox and Development systems.\", \"Performed daily checks for all SAP systems and SQL database servers. Monitored daily backups, work process, updates, check system logs, and reviewed canceled jobs.\"], \"achievements\": [], \"skills_used\": []}]}",
+      "reference": "{\"work_experience\": [{\"job_title\": \"SAP PRODUCT LINE EXPERT\", \"company\": \"Amazon.Com, Inc.\", \"location\": \"Las Vegas, NV\", \"employment_type\": null, \"start_date\": \"07/2018\", \"end_date\": \"09/2021\", \"is_current\": false, \"description\": null, \"responsibilities\": [\"As SAP PLE, was responsible for leading technical scoping for each new Rimini Street client in order to provide comprehensive content repository (archive) that is used by both client and Rimini Street Global Application Support team.\", \"Extensive Experience in SAP HANA Database Administration and support using Studio and Cockpit 2.0. Working knowledge on SAP HANA Database, Native HANA, and apps running like SAP BW, ECC, and Success factors.\", \"SAP HANA administration, software patching, upgrade, migration, and general maintenance. New HANA implementations with high-availability and adding standby hosts. Perform SAP HANA System Replication, disaster Recovery drills, and backup systems.\", \"Acquired in-depth technical knowledge and expertise across SAP Business Suite (including ECC and S/4 HANA), SAP BOBJ, SAP HANA and SAP Applications including mechanics of software patching, maintenance, upgrading, and installation methodologies by vendor.\", \"Interpret customer roadmap (both business and IT) to determine likely future product direction for releases, platforms and languages.\", \"Identify dependencies, connections and usage between different SAP Technology, developer tools and third-party products.\", \"OSS note and software scope archived based upon client-specific licensed products and future plans. Assisted clients with XML stack generation within Maintenance Planner.\", \"Review commercial agreements and present archive documentation as well as provide coaching to sales, on-boarding, and other teams on archive related requirements, and work alongside with other Senior SAP Basis Engineers to develop application break fixes for critical product defects.\"], \"achievements\": [], \"skills_used\": [\"SAP HANA\", \"SAP HANA Studio\", \"SAP HANA Cockpit 2.0\", \"SAP BW\", \"SAP ECC\", \"SAP SuccessFactors\", \"SAP BOBJ\", \"S/4 HANA\", \"Maintenance Planner\", \"XML\"]}]}"
+    },
+    {
+      "task": "work_experience",
+      "json_valid": true,
+      "prediction": "{\"work_experience\": [{\"job_title\": \"Early Childhood Teacher\", \"company\": null, \"location\": \"Sartell, MN\", \"employment_type\": null, \"start_date\": \"07/2004\", \"end_date\": \"Current\", \"is_current\": true, \"description\": null, \"responsibilities\": [\"Fostered reasoning and problem solving through active exploration games and activities.\", \"Promoted physical, academic and social development by implementing diverse classroom and outside activities.\"], \"achievements\": [], \"skills_used\": []}]}",
+      "reference": "{\"work_experience\": [{\"job_title\": \"Assistant Volleyball Coach\", \"company\": \"Johnson County Community College\", \"location\": \"Overland Park, KS\", \"employment_type\": null, \"start_date\": \"01/2021\", \"end_date\": \"Current\", \"is_current\": true, \"description\": null, \"responsibilities\": [\"Developed game plans and adjusted to meet various game situations.\", \"Evaluated tapes of competition matches to assess strategies and plan counter approaches.\", \"Cultivated community and media relations through social media and other communication channels to support program.\", \"Demonstrated proper technique for spiking and serving ball at observance of team players.\", \"Coordinated with parents, boosters and other resources to meet team needs, including equipment and travel arrangements.\", \"Worked individually with players when struggling to enhance confidence and strengthen court skills.\"], \"achievements\": [], \"skills_used\": [\"Game planning\", \"Competition analysis\", \"Social media\", \"Communication\", \"Volleyball technique\", \"Community relations\"]}]}"
+    },
+    {
+      "task": "work_experience",
+      "json_valid": true,
+      "prediction": "{\"work_experience\": [{\"job_title\": \"Sports Coach\", \"company\": null, \"location\": \"City, STATE\", \"employment_type\": null, \"start_date\": \"Jan 2016\", \"end_date\": \"May 2016\", \"is_current\": false, \"description\": null, \"responsibilities\": [\"Coaching students in various sports including basketball, volleyball, soccer, and track.\", \"Organizing training sessions and practice sessions for students.\", \"Assisting coaches in developing individualized training plans based on each student's needs.\"], \"achievements\": [], \"skills_used\": []}]}",
+      "reference": "{\"work_experience\": [{\"job_title\": \"On the Job Training\", \"company\": \"University of Pennsylvania\", \"location\": null, \"employment_type\": null, \"start_date\": \"Jun 2017\", \"end_date\": \"May 2018\", \"is_current\": false, \"description\": null, \"responsibilities\": [\"Maintained updated academic records for National University athletes both in High school and Collegiate Division\", \"Organizing documents and assisting athletes concern with academic matter\"], \"achievements\": [], \"skills_used\": []}, {\"job_title\": \"Program Facilitator\", \"company\": \"Physical Education Department - Pennsylvania\", \"location\": null, \"employment_type\": null, \"start_date\": \"Feb 2017\", \"end_date\": \"Feb 2017\", \"is_current\": false, \"description\": \"Provided leadership for intramural provided tournament and games\", \"responsibilities\": [], \"achievements\": [], \"skills_used\": []}]}"
+    },
+    {
+      "task": "work_experience",
+      "json_valid": true,
+      "prediction": "{\"work_experience\": [{\"job_title\": \"Food and Beverage Manager\", \"company\": null, \"location\": null, \"employment_type\": null, \"start_date\": \"2010\", \"end_date\": \"2014\", \"is_current\": false, \"description\": null, \"responsibilities\": [\"Responsible for analyzing data, drawing conclusions, implementing appropriate changes, and meeting deadlines.\", \"Responsible for assuring attainment of governmental regulations governing food and beverage.\", \"Responsible for assuring excellent in customer and employee relations.\", \"Responsible for entirety of location, including planning, budgeting, negotiating, facilities, personnel training, compliance, financial services, and operational management of multiple outlets throughout the park.\", \"Responsible for vendor relations and inventory management\"], \"achievements\": [], \"skills_used\": []}]}",
+      "reference": "{\"work_experience\": [{\"job_title\": \"Food And Beverage Manager\", \"company\": \"ABC Corporation\", \"location\": null, \"employment_type\": null, \"start_date\": \"2010\", \"end_date\": \"2014\", \"is_current\": null, \"description\": null, \"responsibilities\": [\"Responsible for analyzing data, drawing conclusions, implementing appropriate changes, and meeting deadlines.\", \"Responsible for assuring attainment of governmental regulations governing food and beverage.\", \"Responsible for assuring excellent in customer and employee relations.\", \"Responsible for entirety of location, including planning, budgeting, negotiating, facilities, personnel training, compliance, financial services, and operational management of multiple outlets throughout the park.\", \"Responsible for vendor relations and inventory management High accountability for managing costs, including labor, with expectation to come in or under budget.\"], \"achievements\": [], \"skills_used\": []}]}"
+    },
+    {
+      "task": "work_experience",
+      "json_valid": true,
+      "prediction": "{\"work_experience\": [{\"job_title\": \"Music Teacher\", \"company\": null, \"location\": \"[REDACTED]\", \"employment_type\": null, \"start_date\": \"2008\", \"end_date\": \"Present\", \"is_current\": true, \"description\": \"Music Teacher\\nTeaches music from junior kindergarten through 4th grade.\", \"responsibilities\": [], \"achievements\": [], \"skills_used\": []}]}",
+      "reference": "{\"work_experience\": [{\"job_title\": \"Volunteer\", \"company\": \"Project Otzma\", \"location\": \"All across Israel\", \"employment_type\": \"Volunteer\", \"start_date\": \"1994\", \"end_date\": \"95\", \"is_current\": false, \"description\": \"Kibbutz, Immigrant Absorption Ctrs., Livnot U’lehibanot, Gadna, educational seminars\", \"responsibilities\": [\"Taught English to native Israeli and immigrant children and teenagers\", \"Spoke Hebrew extensively, especially during 2-3 month stays each in Ashdod and Nazareth Illit\"], \"achievements\": [], \"skills_used\": [\"Hebrew\", \"English\"]}, {\"job_title\": \"Reform Chavurah\", \"company\": \"Hillel University of Michigan\", \"location\": \"University of Michigan\", \"employment_type\": null, \"start_date\": \"1993\", \"end_date\": \"94\", \"is_current\": false, \"description\": null, \"responsibilities\": [\"Led services; coordinated music\"], \"achievements\": [], \"skills_used\": []}]}"
+    }
+  ]
+}

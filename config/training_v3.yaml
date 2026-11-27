@@ -1,0 +1,37 @@
+# v3: cleaned labels + shared task prompts + fixed 768-token resume context.
+# The v2 adapter and its checkpoints are intentionally left untouched.
+model_id: Qwen/Qwen2.5-1.5B-Instruct
+base_model_dir: models/base/Qwen2.5-1.5B-Instruct
+output_dir: models/qlora_adapter_v3
+checkpoint_dir: models/checkpoints_v3
+resume_from_checkpoint: models/checkpoints_v3/checkpoint-612
+train_file: datasets/final_v3/train.jsonl
+validation_file: datasets/final_v3/validation.jsonl
+results_path: logs/training_results_v3.json
+log_file: logs/training_v3.log
+seed: 42
+max_seq_length: 1280
+max_resume_tokens: 768
+max_train_examples_per_task: 500
+max_eval_examples_per_task: 60
+epochs: 3
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+warmup_ratio: 0.03
+logging_steps: 10
+save_strategy: epoch
+evaluation_strategy: epoch
+gradient_checkpointing: true
+load_in_4bit: true
+bnb_4bit_quant_type: nf4
+bnb_4bit_use_double_quant: true
+bnb_4bit_compute_dtype: float16
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.05
+lora_bias: none
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+optimizer: paged_adamw_8bit
+save_total_limit: 2

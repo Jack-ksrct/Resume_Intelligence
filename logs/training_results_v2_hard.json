@@ -1,0 +1,29 @@
+{
+  "source_adapter": "models\\qlora_adapter_v2",
+  "output_dir": "models\\qlora_adapter_v2_hard",
+  "train_file": "datasets/hard_cases/train.jsonl",
+  "validation_file": "datasets/hard_cases/validation.jsonl",
+  "train_examples": 25,
+  "validation_examples": 25,
+  "sequence_filter_dropped": {
+    "train": 0,
+    "validation": 0
+  },
+  "epochs": 40,
+  "train_metrics": {
+    "train_runtime": 619.0147,
+    "train_samples_per_second": 1.615,
+    "train_steps_per_second": 1.615,
+    "total_flos": 1741976119296000.0,
+    "train_loss": 0.09695632484555244
+  },
+  "validation_metrics": {
+    "eval_loss": 0.016559725627303123,
+    "eval_runtime": 4.2073,
+    "eval_samples_per_second": 5.942,
+    "eval_steps_per_second": 5.942
+  },
+  "elapsed_seconds": 623.403571844101,
+  "peak_vram_mb": 2325.4287109375,
+  "warning": "The 25 hard cases were used for training; this suite is no longer held out."
+}

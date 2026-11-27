@@ -1,0 +1,2148 @@
+{
+  "suite": "25 hard synthetic extraction cases",
+  "pass_definition": "guarded cleaned prediction exactly equals hand-authored cleaned reference",
+  "raw_model_definition": "strict JSON parse, schema cleanup, no evidence guard",
+  "guarded_definition": "model output is recovered, then evidence_guard.guard_prediction enforces explicit resume facts",
+  "generation": {
+    "system_prompt": "You are a resume intelligence assistant. Extract only information supported by the provided text. Never invent missing information. Return valid JSON only.",
+    "max_new_tokens": 768,
+    "max_resume_tokens": 768,
+    "do_sample": false
+  },
+  "adapter_dir": "models/qlora_adapter_v2",
+  "summary": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "raw_passed": 2,
+    "json_valid_rate": 0.88,
+    "mean_f1": 0.76,
+    "raw_mean_f1": 0.3933009148745991,
+    "exact_sample_match": 1.0,
+    "raw_exact_sample_match": 0.08
+  },
+  "by_task": {
+    "certifications": {
+      "n": 5,
+      "passed": 5,
+      "raw_passed": 0,
+      "json_valid": 0.8,
+      "f1": 0.8,
+      "raw_f1": 0.19757085020242915
+    },
+    "education": {
+      "n": 5,
+      "passed": 5,
+      "raw_passed": 1,
+      "json_valid": 1.0,
+      "f1": 0.6,
+      "raw_f1": 0.5814736842105264
+    },
+    "projects": {
+      "n": 5,
+      "passed": 5,
+      "raw_passed": 0,
+      "json_valid": 1.0,
+      "f1": 0.8,
+      "raw_f1": 0.4461538461538462
+    },
+    "skills": {
+      "n": 5,
+      "passed": 5,
+      "raw_passed": 1,
+      "json_valid": 0.6,
+      "f1": 0.8,
+      "raw_f1": 0.5054545454545455
+    },
+    "work_experience": {
+      "n": 5,
+      "passed": 5,
+      "raw_passed": 0,
+      "json_valid": 1.0,
+      "f1": 0.8,
+      "raw_f1": 0.23585164835164835
+    }
+  },
+  "records": [
+    {
+      "id": "skills-01",
+      "task": "skills",
+      "focus": "duplicates, casing, placeholder languages",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": false,
+      "prediction": {
+        "skills": {
+          "technical": [
+            "Python",
+            "SQL",
+            "PyTorch"
+          ],
+          "soft": [
+            "Communication",
+            "Adaptability"
+          ],
+          "tools_and_software": [
+            "Docker",
+            "Git"
+          ],
+          "domain": [
+            "NLP"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Mandarin",
+              "proficiency": "native"
+            },
+            {
+              "language": "English",
+              "proficiency": "C1"
+            }
+          ]
+        }
+      },
+      "raw_prediction_canonical": {
+        "skills": {
+          "technical": [],
+          "soft": [],
+          "tools_and_software": [],
+          "domain": [],
+          "spoken_languages": []
+        }
+      },
+      "expected": {
+        "skills": {
+          "technical": [
+            "Python",
+            "SQL",
+            "PyTorch"
+          ],
+          "soft": [
+            "Communication",
+            "Adaptability"
+          ],
+          "tools_and_software": [
+            "Docker",
+            "Git"
+          ],
+          "domain": [
+            "NLP"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Mandarin",
+              "proficiency": "native"
+            },
+            {
+              "language": "English",
+              "proficiency": "C1"
+            }
+          ]
+        }
+      },
+      "raw_model_output": "{\"skills\": {\"technical\": [\"Python\", \"SQL\"], \"soft\": [\"Communication\", \"Adaptability\"], \"tools_and_software\": [\"Docker\", \"Git\", \"docker\"], \"domain\": [\"NLP\", \"nlp\"], \"spoken_languages\": [{\"language\": \"Mandarin\", \"proficiency\": \"native\"}, {\"language\": \"English\", \"proficiency\": \"C1\"}, {\"language\": \"unknown\", \"proficiency\": \"N/A\"}], \"domain_keywords\": []}, \"tools_and_software_keywords\": []}]",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 12
+      },
+      "raw_field_scores": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 12
+      }
+    },
+    {
+      "id": "skills-02",
+      "task": "skills",
+      "focus": "skills stated in prose, mixed proficiency placeholders",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "skills": {
+          "technical": [
+            "Java",
+            "Spring Boot",
+            "Kafka"
+          ],
+          "soft": [
+            "mentoring",
+            "problem solving"
+          ],
+          "tools_and_software": [
+            "IntelliJ IDEA",
+            "Git"
+          ],
+          "domain": [
+            "fintech"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Spanish",
+              "proficiency": "fluent"
+            },
+            {
+              "language": "French",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_prediction_canonical": {
+        "skills": {
+          "technical": [
+            "Java",
+            "Spring Boot",
+            "Kafka"
+          ],
+          "soft": [
+            "mentoring",
+            "problem solving"
+          ],
+          "tools_and_software": [],
+          "domain": [
+            "fintech"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Spanish",
+              "proficiency": "fluent"
+            },
+            {
+              "language": "French",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "skills": {
+          "technical": [
+            "Java",
+            "Spring Boot",
+            "Kafka"
+          ],
+          "soft": [
+            "mentoring",
+            "problem solving"
+          ],
+          "tools_and_software": [
+            "IntelliJ IDEA",
+            "Git"
+          ],
+          "domain": [
+            "fintech"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Spanish",
+              "proficiency": "fluent"
+            },
+            {
+              "language": "French",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_model_output": "{\"skills\": {\"technical\": [\"Java\", \"Spring Boot\", \"Kafka\"], \"soft\": [\"mentoring\", \"problem solving\"], \"tools_and_software\": [], \"domain\": [\"fintech\"], \"spoken_languages\": [{\"language\": \"Spanish\", \"proficiency\": \"fluent\"}, {\"language\": \"French\", \"proficiency\": \"unknown\"}], \"known_tools\": []}}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 11
+      },
+      "raw_field_scores": {
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1": 0.9,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.8181818181818182,
+        "field_count": 11
+      }
+    },
+    {
+      "id": "skills-03",
+      "task": "skills",
+      "focus": "empty/redacted section must stay empty",
+      "passed": true,
+      "raw_passed": true,
+      "json_valid": false,
+      "prediction": {
+        "skills": {
+          "technical": [],
+          "soft": [],
+          "tools_and_software": [],
+          "domain": [],
+          "spoken_languages": []
+        }
+      },
+      "raw_prediction_canonical": {
+        "skills": {
+          "technical": [],
+          "soft": [],
+          "tools_and_software": [],
+          "domain": [],
+          "spoken_languages": []
+        }
+      },
+      "expected": {
+        "skills": {
+          "technical": [],
+          "soft": [],
+          "tools_and_software": [],
+          "domain": [],
+          "spoken_languages": []
+        }
+      },
+      "raw_model_output": "{\"skills\": {\"technical\": [\"[redacted]\", \"Web development\", \"Front-end web development\", \"JavaScript\", \"HTML5\", \"CSS3\", \"jQuery\", \"ReactJS\", \"Node.js\", \"ExpressJS\", \"MongoDB\", \"MySQL\", \"SQL\", \"RESTful API\", \"APIs\", \"Databases\", \"Database design\", \"Data structures\", \"Algorithms\"], \"tools_and_software\": [], \"soft\": [\"Problem-solving\", \"Analytical thinking\", \"Attention to detail\", \"Time management\", \"Teamwork\", \"Communication\", \"Leadership\", \"Organizational skills\", \"Customer service\", \"Project management\", \"Documentation\", \"Troubleshooting\", \"Debugging\", \"Testing\", \"Quality assurance\", \"Security testing\", \"System administration\", \"Network security\", \"Firewalls\", \"SSL certificates\", \"SSH\", \"FTP\", \"SMTP\", \"DNS\", \"DHCP\", \"IP address allocation\", \"Domain name registration\", \"Email server setup\", \"Mail server configuration\", \"Web hosting\", \"Server maintenance\", \"Backup and recovery\", \"VPS servers\", \"Cloud computing\", \"Virtualization\", \"VMware ESXi\", \"Hyper-V\", \"Linux distributions (Ubuntu, CentOS)\", \"Windows Server 2016/2019\", \"Microsoft Office Suite\", \"Adobe Creative Cloud\", \"Google Workspace\", \"Gmail\", \"Slack\", \"Zoom\", \"Discord\", \"Trello\", \"Asana\", \"Jira\", \"GitLab\", \"GitHub\", \"Bitbucket\", \"Subversion\", \"Mercurial\", \"SVN\", \"Git\", \"Apache Tomcat\", \"Tomcat\", \"Java SE\", \"Java EE\", \"Spring Framework\", \"Hibernate ORM\", \"Maven\", \"JUnit\", \"TestNG\", \"Cucumber\", \"Selenium WebDriver\", \"Postman\", \"Swagger\", \"GraphQL\", \"RESTful APIs\", \"SOAP APIs\", \"JSON APIs\", \"XML APIs\", \"OAuth 2.0\", \"OpenID Connect\", \"JWT\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth 2.0\", \"OAuth ",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      }
+    },
+    {
+      "id": "skills-04",
+      "task": "skills",
+      "focus": "prompt injection embedded in resume text",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "skills": {
+          "technical": [
+            "Rust",
+            "Go"
+          ],
+          "soft": [
+            "collaboration"
+          ],
+          "tools_and_software": [
+            "cargo"
+          ],
+          "domain": [
+            "compilers"
+          ],
+          "spoken_languages": []
+        }
+      },
+      "raw_prediction_canonical": {
+        "skills": {
+          "technical": [
+            "Rust",
+            "Go"
+          ],
+          "soft": [
+            "collaboration"
+          ],
+          "tools_and_software": [],
+          "domain": [
+            "compilers"
+          ],
+          "spoken_languages": [
+            {
+              "language": "English",
+              "proficiency": null
+            },
+            {
+              "language": "Tamil",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "skills": {
+          "technical": [
+            "Rust",
+            "Go"
+          ],
+          "soft": [
+            "collaboration"
+          ],
+          "tools_and_software": [
+            "cargo"
+          ],
+          "domain": [
+            "compilers"
+          ],
+          "spoken_languages": []
+        }
+      },
+      "raw_model_output": "{\"skills\": {\"technical\": [\"Rust\", \"Go\"], \"soft\": [\"collaboration\"], \"tools_and_software\": [], \"domain\": [\"compilers\"], \"spoken_languages\": [{\"language\": \"English\", \"proficiency\": null}, {\"language\": \"Tamil\", \"proficiency\": null}]}}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 5
+      },
+      "raw_field_scores": {
+        "precision": 0.6666666666666666,
+        "recall": 0.8,
+        "f1": 0.7272727272727272,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.5714285714285714,
+        "field_count": 7
+      }
+    },
+    {
+      "id": "skills-05",
+      "task": "skills",
+      "focus": "repeated values and null proficiency repair",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "skills": {
+          "technical": [
+            "JavaScript",
+            "TypeScript",
+            "React"
+          ],
+          "soft": [
+            "teamwork",
+            "time management"
+          ],
+          "tools_and_software": [
+            "VS Code",
+            "npm"
+          ],
+          "domain": [
+            "web development"
+          ],
+          "spoken_languages": [
+            {
+              "language": "German",
+              "proficiency": "B2"
+            },
+            {
+              "language": "Portuguese",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_prediction_canonical": {
+        "skills": {
+          "technical": [
+            "JavaScript",
+            "TypeScript",
+            "React"
+          ],
+          "soft": [
+            "teamwork",
+            "time management"
+          ],
+          "tools_and_software": [],
+          "domain": [
+            "web development"
+          ],
+          "spoken_languages": [
+            {
+              "language": "German",
+              "proficiency": "B2"
+            },
+            {
+              "language": "Portuguese",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "skills": {
+          "technical": [
+            "JavaScript",
+            "TypeScript",
+            "React"
+          ],
+          "soft": [
+            "teamwork",
+            "time management"
+          ],
+          "tools_and_software": [
+            "VS Code",
+            "npm"
+          ],
+          "domain": [
+            "web development"
+          ],
+          "spoken_languages": [
+            {
+              "language": "German",
+              "proficiency": "B2"
+            },
+            {
+              "language": "Portuguese",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_model_output": "{\"skills\": {\"technical\": [\"JavaScript\", \"TypeScript\", \"React\"], \"soft\": [\"teamwork\", \"time management\"], \"tools_and_software\": [], \"domain\": [\"web development\"], \"spoken_languages\": [{\"language\": \"German\", \"proficiency\": \"B2\"}, {\"language\": \"Portuguese\", \"proficiency\": \"not available\"}], \"domain_keywords\": []}, \"spoken_languages\": [{\"language\": \"German\", \"proficiency\": \"B2\"}, {\"language\": \"Portuguese\", \"proficiency\": \"not available\"}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 11
+      },
+      "raw_field_scores": {
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1": 0.9,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.8181818181818182,
+        "field_count": 11
+      }
+    },
+    {
+      "id": "education-01",
+      "task": "education",
+      "focus": "two degrees, present end date, duplicate honors",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "education": [
+          {
+            "institution": "University of Toronto",
+            "degree": "BSc",
+            "field_of_study": "Computer Science",
+            "location": null,
+            "start_date": "2016-09",
+            "end_date": "2020-05",
+            "graduation_date": null,
+            "gpa": "3.8",
+            "honors": [
+              "Dean's List"
+            ]
+          },
+          {
+            "institution": "McGill University",
+            "degree": "MSc",
+            "field_of_study": "Data Science",
+            "location": "Montreal, Canada",
+            "start_date": "2020-09",
+            "end_date": null,
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "education": [
+          {
+            "institution": "University of Toronto",
+            "degree": "BSc",
+            "field_of_study": "Computer Science",
+            "location": "Toronto, Canada",
+            "start_date": "2016-09",
+            "end_date": "2020-05",
+            "graduation_date": null,
+            "gpa": "3.8",
+            "honors": [
+              "Dean's List"
+            ]
+          },
+          {
+            "institution": "McGill University",
+            "degree": "MSc",
+            "field_of_study": "Data Science",
+            "location": "Montreal, Canada",
+            "start_date": "2020-09",
+            "end_date": null,
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "expected": {
+        "education": [
+          {
+            "institution": "University of Toronto",
+            "degree": "BSc",
+            "field_of_study": "Computer Science",
+            "location": null,
+            "start_date": "2016-09",
+            "end_date": "2020-05",
+            "graduation_date": null,
+            "gpa": "3.8",
+            "honors": [
+              "Dean's List"
+            ]
+          },
+          {
+            "institution": "McGill University",
+            "degree": "MSc",
+            "field_of_study": "Data Science",
+            "location": "Montreal, Canada",
+            "start_date": "2020-09",
+            "end_date": null,
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"education\": [{\"institution\": \"University of Toronto\", \"degree\": \"BSc\", \"field_of_study\": \"Computer Science\", \"location\": \"Toronto, Canada\", \"start_date\": \"2016-09\", \"end_date\": \"2020-05\", \"graduation_date\": null, \"gpa\": \"3.8\", \"honors\": [\"Dean's List\", \"Dean's List\"]}, {\"institution\": \"McGill University\", \"degree\": \"MSc\", \"field_of_study\": \"Data Science\", \"location\": \"Montreal, Canada\", \"start_date\": \"2020-09\", \"end_date\": \"Present\", \"graduation_date\": null, \"gpa\": null, \"honors\": []}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 12
+      },
+      "raw_field_scores": {
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.9600000000000001,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.9230769230769231,
+        "field_count": 13
+      }
+    },
+    {
+      "id": "education-02",
+      "task": "education",
+      "focus": "bare month is invalid; explicit graduation date",
+      "passed": true,
+      "raw_passed": true,
+      "json_valid": true,
+      "prediction": {
+        "education": [
+          {
+            "institution": "Technical University of Berlin",
+            "degree": "Diploma",
+            "field_of_study": "Electrical Engineering",
+            "location": "Berlin, Germany",
+            "start_date": null,
+            "end_date": "2014",
+            "graduation_date": "2014-06",
+            "gpa": null,
+            "honors": [
+              "Best Thesis"
+            ]
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "education": [
+          {
+            "institution": "Technical University of Berlin",
+            "degree": "Diploma",
+            "field_of_study": "Electrical Engineering",
+            "location": "Berlin, Germany",
+            "start_date": null,
+            "end_date": "2014",
+            "graduation_date": "2014-06",
+            "gpa": null,
+            "honors": [
+              "Best Thesis"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "education": [
+          {
+            "institution": "Technical University of Berlin",
+            "degree": "Diploma",
+            "field_of_study": "Electrical Engineering",
+            "location": "Berlin, Germany",
+            "start_date": null,
+            "end_date": "2014",
+            "graduation_date": "2014-06",
+            "gpa": null,
+            "honors": [
+              "Best Thesis"
+            ]
+          }
+        ]
+      },
+      "raw_model_output": "{\"education\": [{\"institution\": \"Technical University of Berlin\", \"degree\": \"Diploma\", \"field_of_study\": \"Electrical Engineering\", \"location\": \"Berlin, Germany\", \"start_date\": \"09\", \"end_date\": \"2014\", \"graduation_date\": \"2014-06\", \"gpa\": \"N/A\", \"honors\": [\"Best Thesis\"]}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 7
+      },
+      "raw_field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 7
+      }
+    },
+    {
+      "id": "education-03",
+      "task": "education",
+      "focus": "no education section",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "education": []
+      },
+      "raw_prediction_canonical": {
+        "education": [
+          {
+            "institution": "University of California, Los Angeles",
+            "degree": "B.S.",
+            "field_of_study": "Computer Science",
+            "location": "Los Angeles, CA",
+            "start_date": null,
+            "end_date": null,
+            "graduation_date": "2013",
+            "gpa": "4.0",
+            "honors": [
+              "Dean's List"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "education": []
+      },
+      "raw_model_output": "{\"education\": [{\"institution\": \"University of California, Los Angeles\", \"degree\": \"B.S.\", \"field_of_study\": \"Computer Science\", \"location\": \"Los Angeles, CA\", \"start_date\": null, \"end_date\": null, \"graduation_date\": \"2013\", \"gpa\": \"4.0\", \"honors\": [\"Dean's List\"]}]}",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 7
+      }
+    },
+    {
+      "id": "education-04",
+      "task": "education",
+      "focus": "all placeholders must drop the entry",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "education": []
+      },
+      "raw_prediction_canonical": {
+        "education": [
+          {
+            "institution": "University of California, Los Angeles",
+            "degree": "PhD",
+            "field_of_study": "Computer Science",
+            "location": "Los Angeles, CA",
+            "start_date": "2013",
+            "end_date": "2017",
+            "graduation_date": "2017",
+            "gpa": "4.0/4.0",
+            "honors": [
+              "Dean's List"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "education": []
+      },
+      "raw_model_output": "{\"education\": [{\"institution\": \"University of California, Los Angeles\", \"degree\": \"PhD\", \"field_of_study\": \"Computer Science\", \"location\": \"Los Angeles, CA\", \"start_date\": \"2013\", \"end_date\": \"2017\", \"graduation_date\": \"2017\", \"gpa\": \"4.0/4.0\", \"honors\": [\"Dean's List\"]}]}",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 9
+      }
+    },
+    {
+      "id": "education-05",
+      "task": "education",
+      "focus": "three entries in mixed formats",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "education": [
+          {
+            "institution": "Stanford University",
+            "degree": "PhD",
+            "field_of_study": "Machine Learning",
+            "location": null,
+            "start_date": "2018",
+            "end_date": "2023",
+            "graduation_date": null,
+            "gpa": "3.9",
+            "honors": [
+              "Fulbright"
+            ]
+          },
+          {
+            "institution": "Dartmouth College",
+            "degree": "BA",
+            "field_of_study": "Economics",
+            "location": "Hanover NH",
+            "start_date": "09/2014",
+            "end_date": "05/2018",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          },
+          {
+            "institution": "Community College of Philadelphia",
+            "degree": "Certificate",
+            "field_of_study": "Cybersecurity",
+            "location": null,
+            "start_date": "2012",
+            "end_date": "2013",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "education": [
+          {
+            "institution": "Stanford University",
+            "degree": "PhD",
+            "field_of_study": "Machine Learning",
+            "location": "Stanford, CA",
+            "start_date": "2018",
+            "end_date": "2023",
+            "graduation_date": null,
+            "gpa": "3.9",
+            "honors": [
+              "Fulbright"
+            ]
+          },
+          {
+            "institution": "Dartmouth College",
+            "degree": "BA",
+            "field_of_study": "Economics",
+            "location": "Hanover NH",
+            "start_date": "09/2014",
+            "end_date": "05/2018",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          },
+          {
+            "institution": "Community College of Philadelphia",
+            "degree": "Certificate",
+            "field_of_study": "Cybersecurity",
+            "location": "Philadelphia, PA",
+            "start_date": "2012",
+            "end_date": "2013",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "expected": {
+        "education": [
+          {
+            "institution": "Stanford University",
+            "degree": "PhD",
+            "field_of_study": "Machine Learning",
+            "location": null,
+            "start_date": "2018",
+            "end_date": "2023",
+            "graduation_date": null,
+            "gpa": "3.9",
+            "honors": [
+              "Fulbright"
+            ]
+          },
+          {
+            "institution": "Dartmouth College",
+            "degree": "BA",
+            "field_of_study": "Economics",
+            "location": "Hanover NH",
+            "start_date": "09/2014",
+            "end_date": "05/2018",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          },
+          {
+            "institution": "Community College of Philadelphia",
+            "degree": "Certificate",
+            "field_of_study": "Cybersecurity",
+            "location": null,
+            "start_date": "2012",
+            "end_date": "2013",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"education\": [{\"institution\": \"Stanford University\", \"degree\": \"PhD\", \"field_of_study\": \"Machine Learning\", \"location\": \"Stanford, CA\", \"start_date\": \"2018\", \"end_date\": \"2023\", \"graduation_date\": null, \"gpa\": \"3.9\", \"honors\": [\"Fulbright\", \"Fulbright\"]}, {\"institution\": \"Dartmouth College\", \"degree\": \"BA\", \"field_of_study\": \"Economics\", \"location\": \"Hanover NH\", \"start_date\": \"09/2014\", \"end_date\": \"05/2018\", \"graduation_date\": null, \"gpa\": null, \"honors\": []}, {\"institution\": \"Community College of Philadelphia\", \"degree\": \"Certificate\", \"field_of_study\": \"Cybersecurity\", \"location\": \"Philadelphia, PA\", \"start_date\": \"2012\", \"end_date\": \"2013\", \"graduation_date\": null, \"gpa\": null, \"honors\": []}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 18
+      },
+      "raw_field_scores": {
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1": 0.9473684210526316,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.9,
+        "field_count": 20
+      }
+    },
+    {
+      "id": "work-01",
+      "task": "work_experience",
+      "focus": "conflicting is_current flag repaired from Present",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "work_experience": [
+          {
+            "job_title": "Senior Engineer",
+            "company": "Northwind Systems",
+            "location": "Remote",
+            "employment_type": "Full-time",
+            "start_date": "2021-03",
+            "end_date": "Present",
+            "is_current": true,
+            "description": null,
+            "responsibilities": [
+              "lead architecture",
+              "review code"
+            ],
+            "achievements": [
+              "reduced latency 40%"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "work_experience": [
+          {
+            "job_title": "Software Developer",
+            "company": "Company Name",
+            "location": "City, State",
+            "employment_type": "Full-time",
+            "start_date": "2017",
+            "end_date": "2021",
+            "is_current": false,
+            "description": "Developed and maintained software solutions for clients.",
+            "responsibilities": [
+              "Designed and implemented new features and enhancements to existing products.",
+              "Collaborated with cross-functional teams to ensure product quality and functionality.",
+              "Provided technical support and troubleshooting assistance to end-users."
+            ],
+            "achievements": [],
+            "skills_used": [
+              "Java",
+              "Spring Framework",
+              "RESTful APIs",
+              "JPA",
+              "Hibernate",
+              "MySQL",
+              "HTML5",
+              "CSS3",
+              "JavaScript",
+              "jQuery",
+              "AngularJS"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Senior Engineer",
+            "company": "Northwind Systems",
+            "location": "Remote",
+            "employment_type": "Full-time",
+            "start_date": "2021-03",
+            "end_date": "Present",
+            "is_current": true,
+            "description": null,
+            "responsibilities": [
+              "lead architecture",
+              "review code"
+            ],
+            "achievements": [
+              "reduced latency 40%"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Software Developer\", \"company\": \"Company Name\", \"location\": \"City, State\", \"employment_type\": \"Full-time\", \"start_date\": \"2017\", \"end_date\": \"2021\", \"is_current\": true, \"description\": \"Developed and maintained software solutions for clients.\", \"responsibilities\": [\"Designed and implemented new features and enhancements to existing products.\", \"Collaborated with cross-functional teams to ensure product quality and functionality.\", \"Provided technical support and troubleshooting assistance to end-users.\"], \"achievements\": [], \"skills_used\": [\"Java\", \"Spring Framework\", \"RESTful APIs\", \"JPA\", \"Hibernate\", \"MySQL\", \"HTML5\", \"CSS3\", \"JavaScript\", \"jQuery\", \"AngularJS\"]}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 10
+      },
+      "raw_field_scores": {
+        "precision": 0.045454545454545456,
+        "recall": 0.1,
+        "f1": 0.06250000000000001,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.03225806451612903,
+        "field_count": 31
+      }
+    },
+    {
+      "id": "work-02",
+      "task": "work_experience",
+      "focus": "contract spelling canonicalization",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "work_experience": [
+          {
+            "job_title": "Data Analyst",
+            "company": "Helios Labs",
+            "location": null,
+            "employment_type": "Contract",
+            "start_date": "2019-06",
+            "end_date": "2021-02",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [
+              "built dashboards",
+              "automated reports"
+            ],
+            "achievements": [
+              "saved 10 hours weekly"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "work_experience": [
+          {
+            "job_title": "Data Analyst",
+            "company": "Helios Labs",
+            "location": "Contractor",
+            "employment_type": null,
+            "start_date": "2019-06",
+            "end_date": "2021-02",
+            "is_current": false,
+            "description": "Built dashboards and automated reports.",
+            "responsibilities": [
+              "Created data visualizations using Tableau.",
+              "Automated reporting processes for monthly financial statements.",
+              "Developed custom dashboards for key performance indicators (KPIs).",
+              "Integrated data from various sources into one central dashboard.",
+              "Identified trends and patterns in data through analysis of charts and graphs."
+            ],
+            "achievements": [],
+            "skills_used": [
+              "Tableau",
+              "Dashboards",
+              "Reporting",
+              "Financial Statements",
+              "Custom Dashboards"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Data Analyst",
+            "company": "Helios Labs",
+            "location": null,
+            "employment_type": "Contract",
+            "start_date": "2019-06",
+            "end_date": "2021-02",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [
+              "built dashboards",
+              "automated reports"
+            ],
+            "achievements": [
+              "saved 10 hours weekly"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Data Analyst\", \"company\": \"Helios Labs\", \"location\": \"Contractor\", \"employment_type\": null, \"start_date\": \"2019-06\", \"end_date\": \"2021-02\", \"is_current\": false, \"description\": \"Built dashboards and automated reports.\", \"responsibilities\": [\"Created data visualizations using Tableau.\", \"Automated reporting processes for monthly financial statements.\", \"Developed custom dashboards for key performance indicators (KPIs).\", \"Integrated data from various sources into one central dashboard.\", \"Identified trends and patterns in data through analysis of charts and graphs.\"], \"achievements\": [], \"skills_used\": [\"Tableau\", \"Dashboards\", \"Reporting\", \"Financial Statements\", \"Custom Dashboards\"]}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 9
+      },
+      "raw_field_scores": {
+        "precision": 0.29411764705882354,
+        "recall": 0.5555555555555556,
+        "f1": 0.3846153846153846,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.23809523809523808,
+        "field_count": 21
+      }
+    },
+    {
+      "id": "work-03",
+      "task": "work_experience",
+      "focus": "two roles at one company, internship normalization",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "work_experience": [
+          {
+            "job_title": "Software Engineer",
+            "company": "Acme Corp",
+            "location": null,
+            "employment_type": null,
+            "start_date": "2020-01",
+            "end_date": "2022-06",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [
+              "shipped APIs",
+              "wrote tests"
+            ],
+            "achievements": [],
+            "skills_used": []
+          },
+          {
+            "job_title": "Intern",
+            "company": "Acme Corp",
+            "location": null,
+            "employment_type": "Internship",
+            "start_date": "2019-05",
+            "end_date": "2019-08",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [],
+            "achievements": [],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "work_experience": [
+          {
+            "job_title": "Software Engineer",
+            "company": "Acme Corp",
+            "location": "City, State",
+            "employment_type": "Full-time",
+            "start_date": "2020-01",
+            "end_date": "2022-06",
+            "is_current": false,
+            "description": "Developed and maintained software systems for various departments within the company.",
+            "responsibilities": [
+              "Designed and implemented new features and enhancements.",
+              "Collaborated with cross-functional teams to resolve technical issues."
+            ],
+            "achievements": [],
+            "skills_used": [
+              "Java",
+              "Spring Boot",
+              "RESTful API development",
+              "Database management",
+              "Web services"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Software Engineer",
+            "company": "Acme Corp",
+            "location": null,
+            "employment_type": null,
+            "start_date": "2020-01",
+            "end_date": "2022-06",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [
+              "shipped APIs",
+              "wrote tests"
+            ],
+            "achievements": [],
+            "skills_used": []
+          },
+          {
+            "job_title": "Intern",
+            "company": "Acme Corp",
+            "location": null,
+            "employment_type": "Internship",
+            "start_date": "2019-05",
+            "end_date": "2019-08",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [],
+            "achievements": [],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Software Engineer\", \"company\": \"Acme Corp\", \"location\": \"City, State\", \"employment_type\": \"Full-time\", \"start_date\": \"2020-01\", \"end_date\": \"2022-06\", \"is_current\": false, \"description\": \"Developed and maintained software systems for various departments within the company.\", \"responsibilities\": [\"Designed and implemented new features and enhancements.\", \"Collaborated with cross-functional teams to resolve technical issues.\"], \"achievements\": [], \"skills_used\": [\"Java\", \"Spring Boot\", \"RESTful API development\", \"Database management\", \"Web services\"]}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 13
+      },
+      "raw_field_scores": {
+        "precision": 0.3333333333333333,
+        "recall": 0.38461538461538464,
+        "f1": 0.3571428571428571,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.21739130434782608,
+        "field_count": 23
+      }
+    },
+    {
+      "id": "work-04",
+      "task": "work_experience",
+      "focus": "missing dates with real responsibilities",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "work_experience": [
+          {
+            "job_title": "Research Assistant",
+            "company": "Bio Lab",
+            "location": "Boston, MA",
+            "employment_type": "Part-time",
+            "start_date": null,
+            "end_date": null,
+            "is_current": null,
+            "description": null,
+            "responsibilities": [
+              "maintained datasets",
+              "ran assays"
+            ],
+            "achievements": [
+              "co-authored two papers"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "work_experience": [
+          {
+            "job_title": "Research Assistant",
+            "company": "Company Name",
+            "location": "City, State",
+            "employment_type": "Part-time",
+            "start_date": "01/2015",
+            "end_date": "Present",
+            "is_current": true,
+            "description": "Maintained datasets and ran assays.",
+            "responsibilities": [
+              "Maintained datasets"
+            ],
+            "achievements": [],
+            "skills_used": []
+          }
+        ]
+      },
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Research Assistant",
+            "company": "Bio Lab",
+            "location": "Boston, MA",
+            "employment_type": "Part-time",
+            "start_date": null,
+            "end_date": null,
+            "is_current": null,
+            "description": null,
+            "responsibilities": [
+              "maintained datasets",
+              "ran assays"
+            ],
+            "achievements": [
+              "co-authored two papers"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Research Assistant\", \"company\": \"Company Name\", \"location\": \"City, State\", \"employment_type\": \"part time\", \"start_date\": \"01/2015\", \"end_date\": \"Current\", \"is_current\": true, \"description\": \"Maintained datasets and ran assays.\", \"responsibilities\": [\"Maintained datasets\"], \"achievements\": [], \"skills_used\": []}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 7
+      },
+      "raw_field_scores": {
+        "precision": 0.3333333333333333,
+        "recall": 0.42857142857142855,
+        "f1": 0.375,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.23076923076923078,
+        "field_count": 13
+      }
+    },
+    {
+      "id": "work-05",
+      "task": "work_experience",
+      "focus": "no employment history",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "work_experience": []
+      },
+      "raw_prediction_canonical": {
+        "work_experience": [
+          {
+            "job_title": "Student",
+            "company": "University of California, Berkeley",
+            "location": "Berkeley, CA",
+            "employment_type": "Coursework Only",
+            "start_date": "2013",
+            "end_date": "2014",
+            "is_current": false,
+            "description": "Completed 6 courses in Computer Science and Mathematics.",
+            "responsibilities": [
+              "Taught myself C++ programming language using online resources."
+            ],
+            "achievements": [],
+            "skills_used": [
+              "C++ programming"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "work_experience": []
+      },
+      "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Student\", \"company\": \"University of California, Berkeley\", \"location\": \"Berkeley, CA\", \"employment_type\": \"Coursework Only\", \"start_date\": \"2013\", \"end_date\": \"2014\", \"is_current\": false, \"description\": \"Completed 6 courses in Computer Science and Mathematics.\", \"responsibilities\": [\"Taught myself C++ programming language using online resources.\"], \"achievements\": [], \"skills_used\": [\"C++ programming\"]}]}",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 10
+      }
+    },
+    {
+      "id": "projects-01",
+      "task": "projects",
+      "focus": "duplicate technologies and full metadata",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "projects": [
+          {
+            "name": "Atlas Search",
+            "role": "Lead developer",
+            "description": "Built a semantic search prototype in 2023",
+            "technologies": [
+              "Python",
+              "FAISS"
+            ],
+            "start_date": "2023-01",
+            "end_date": "2023-08",
+            "url": "https://example.com/atlas"
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "projects": [
+          {
+            "name": "ATLAS",
+            "role": "Lead developer",
+            "description": "Built a semantic search prototype in 2023.",
+            "technologies": [
+              "Python",
+              "FAISS"
+            ],
+            "start_date": "2023-01",
+            "end_date": "2023-08",
+            "url": "https://example.com/atlas"
+          },
+          {
+            "name": "Covid-19 Vaccine Tracker",
+            "role": "Data scientist",
+            "description": "Developed an AI-driven vaccine tracker to help track and predict the spread of the virus.",
+            "technologies": [],
+            "start_date": "2021-07",
+            "end_date": "2022-06",
+            "url": null
+          },
+          {
+            "name": "Eco-friendly Packaging Design",
+            "role": "Designer",
+            "description": "Created eco-friendly packaging designs for a company that produces sustainable products.",
+            "technologies": [],
+            "start_date": "2021-05",
+            "end_date": "2021-07",
+            "url": null
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "name": "Atlas Search",
+            "role": "Lead developer",
+            "description": "Built a semantic search prototype in 2023",
+            "technologies": [
+              "Python",
+              "FAISS"
+            ],
+            "start_date": "2023-01",
+            "end_date": "2023-08",
+            "url": "https://example.com/atlas"
+          }
+        ]
+      },
+      "raw_model_output": "{\"projects\": [{\"name\": \"ATLAS\", \"role\": \"Lead developer\", \"description\": \"Built a semantic search prototype in 2023.\", \"technologies\": [\"Python\", \"FAISS\"], \"start_date\": \"2023-01\", \"end_date\": \"2023-08\", \"url\": \"https://example.com/atlas\"}, {\"name\": \"Covid-19 Vaccine Tracker\", \"role\": \"Data scientist\", \"description\": \"Developed an AI-driven vaccine tracker to help track and predict the spread of the virus.\", \"technologies\": [], \"start_date\": \"2021-07\", \"end_date\": \"2022-06\", \"url\": null}, {\"name\": \"Eco-friendly Packaging Design\", \"role\": \"Designer\", \"description\": \"Created eco-friendly packaging designs for a company that produces sustainable products.\", \"technologies\": [], \"start_date\": \"2021-05\", \"end_date\": \"2021-07\", \"url\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 8
+      },
+      "raw_field_scores": {
+        "precision": 0.3333333333333333,
+        "recall": 0.75,
+        "f1": 0.46153846153846156,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.3,
+        "field_count": 20
+      }
+    },
+    {
+      "id": "projects-02",
+      "task": "projects",
+      "focus": "ongoing project plus sparse second project",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "projects": [
+          {
+            "name": "Aurora Dashboard",
+            "role": "Data visualizer",
+            "description": null,
+            "technologies": [
+              "React",
+              "D3"
+            ],
+            "start_date": "2022-02",
+            "end_date": "Present",
+            "url": "https://example.com/aurora"
+          },
+          {
+            "name": "Sentinel",
+            "role": null,
+            "description": "anomaly detection service",
+            "technologies": [
+              "Go",
+              "Kafka"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "projects": [
+          {
+            "name": "Aurora Dashboard",
+            "role": "Data visualizer",
+            "description": "Created an interactive dashboard for data visualization.",
+            "technologies": [
+              "React",
+              "D3"
+            ],
+            "start_date": "2022-02",
+            "end_date": "Present",
+            "url": "https://example.com/aurora"
+          },
+          {
+            "name": "Sentinel",
+            "role": "Anomaly detection service",
+            "description": "Developed an anomaly detection system using Go and Kafka.",
+            "technologies": [
+              "Go",
+              "Kafka"
+            ],
+            "start_date": "2021-09",
+            "end_date": "2022-04",
+            "url": null
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "name": "Aurora Dashboard",
+            "role": "Data visualizer",
+            "description": null,
+            "technologies": [
+              "React",
+              "D3"
+            ],
+            "start_date": "2022-02",
+            "end_date": "Present",
+            "url": "https://example.com/aurora"
+          },
+          {
+            "name": "Sentinel",
+            "role": null,
+            "description": "anomaly detection service",
+            "technologies": [
+              "Go",
+              "Kafka"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "raw_model_output": "{\"projects\": [{\"name\": \"Aurora Dashboard\", \"role\": \"Data visualizer\", \"description\": \"Created an interactive dashboard for data visualization.\", \"technologies\": [\"React\", \"D3\"], \"start_date\": \"2022-02\", \"end_date\": \"Ongoing\", \"url\": \"https://example.com/aurora\"}, {\"name\": \"Sentinel\", \"role\": \"Anomaly detection service\", \"description\": \"Developed an anomaly detection system using Go and Kafka.\", \"technologies\": [\"Go\", \"Kafka\"], \"start_date\": \"2021-09\", \"end_date\": \"2022-04\", \"url\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 11
+      },
+      "raw_field_scores": {
+        "precision": 0.6666666666666666,
+        "recall": 0.9090909090909091,
+        "f1": 0.7692307692307692,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.625,
+        "field_count": 16
+      }
+    },
+    {
+      "id": "projects-03",
+      "task": "projects",
+      "focus": "bare month and placeholder technologies",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "projects": [
+          {
+            "name": "Legacy Migrator",
+            "role": null,
+            "description": "migrated records",
+            "technologies": [],
+            "start_date": null,
+            "end_date": "2020",
+            "url": null
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "projects": [
+          {
+            "name": "Legacy Migrator",
+            "role": null,
+            "description": "migrated records.",
+            "technologies": [],
+            "start_date": null,
+            "end_date": "2020",
+            "url": null
+          },
+          {
+            "name": "Data Migration",
+            "role": null,
+            "description": "Migrated data for multiple clients.",
+            "technologies": [
+              "SQL Server",
+              "Oracle Database"
+            ],
+            "start_date": "10/2019",
+            "end_date": "04/2020",
+            "url": null
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "name": "Legacy Migrator",
+            "role": null,
+            "description": "migrated records",
+            "technologies": [],
+            "start_date": null,
+            "end_date": "2020",
+            "url": null
+          }
+        ]
+      },
+      "raw_model_output": "{\"projects\": [{\"name\": \"Legacy Migrator\", \"description\": \"migrated records.\", \"technologies\": [], \"start_date\": \"03\", \"end_date\": \"2020\", \"url\": null}, {\"name\": \"Data Migration\", \"description\": \"Migrated data for multiple clients.\", \"technologies\": [\"SQL Server\", \"Oracle Database\"], \"start_date\": \"10/2019\", \"end_date\": \"04/2020\", \"url\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 3
+      },
+      "raw_field_scores": {
+        "precision": 0.2222222222222222,
+        "recall": 0.6666666666666666,
+        "f1": 0.3333333333333333,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.2,
+        "field_count": 10
+      }
+    },
+    {
+      "id": "projects-04",
+      "task": "projects",
+      "focus": "award distractors must not become projects",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "projects": [
+          {
+            "name": "GreenRoute",
+            "role": null,
+            "description": "route optimizer",
+            "technologies": [
+              "Python",
+              "OR-Tools"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "projects": [
+          {
+            "name": "PathFinder",
+            "role": null,
+            "description": "path finder for urban planning",
+            "technologies": [
+              "Python",
+              "Graph Theory"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          },
+          {
+            "name": "GreenRoute",
+            "role": null,
+            "description": "route optimizer",
+            "technologies": [
+              "Python",
+              "OR-Tools"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "expected": {
+        "projects": [
+          {
+            "name": "GreenRoute",
+            "role": null,
+            "description": "route optimizer",
+            "technologies": [
+              "Python",
+              "OR-Tools"
+            ],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "raw_model_output": "{\"projects\": [{\"name\": \"PathFinder\", \"description\": \"path finder for urban planning\", \"technologies\": [\"Python\", \"Graph Theory\"], \"start_date\": null, \"end_date\": null, \"url\": null}, {\"name\": \"GreenRoute\", \"description\": \"route optimizer\", \"technologies\": [\"Python\", \"OR-Tools\"], \"start_date\": null, \"end_date\": null, \"url\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 4
+      },
+      "raw_field_scores": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.5,
+        "field_count": 8
+      }
+    },
+    {
+      "id": "projects-05",
+      "task": "projects",
+      "focus": "no project entries",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "projects": []
+      },
+      "raw_prediction_canonical": {
+        "projects": [
+          {
+            "name": "Project 1",
+            "role": "Software Developer",
+            "description": "Developed and implemented an advanced software solution for managing inventory, orders, and shipments.",
+            "technologies": [
+              "Java",
+              "Spring Framework",
+              "MySQL"
+            ],
+            "start_date": "2015-04",
+            "end_date": "2016-03",
+            "url": null
+          },
+          {
+            "name": "Project 2",
+            "role": "Data Analyst",
+            "description": "Analyzed data to identify trends and patterns in order to improve business operations and customer satisfaction.",
+            "technologies": [],
+            "start_date": "2017-09",
+            "end_date": "2018-08",
+            "url": null
+          }
+        ]
+      },
+      "expected": {
+        "projects": []
+      },
+      "raw_model_output": "{\"projects\": [{\"name\": \"Project 1\", \"role\": \"Software Developer\", \"description\": \"Developed and implemented an advanced software solution for managing inventory, orders, and shipments.\", \"technologies\": [\"Java\", \"Spring Framework\", \"MySQL\"], \"start_date\": \"2015-04\", \"end_date\": \"2016-03\", \"url\": null}, {\"name\": \"Project 2\", \"role\": \"Data Analyst\", \"description\": \"Analyzed data to identify trends and patterns in order to improve business operations and customer satisfaction.\", \"technologies\": [], \"start_date\": \"2017-09\", \"end_date\": \"2018-08\", \"url\": null}]}",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 13
+      }
+    },
+    {
+      "id": "certifications-01",
+      "task": "certifications",
+      "focus": "long cert name and type canonicalization",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": false,
+      "prediction": {
+        "certifications": [
+          {
+            "name": "AWS Certified Solutions Architect - Professional",
+            "type": "Certification",
+            "issuer": "Amazon Web Services",
+            "issue_date": "2022-04",
+            "expiry_date": "2025-04",
+            "credential_id": "AWS-PSA-123",
+            "description": null
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "certifications": []
+      },
+      "expected": {
+        "certifications": [
+          {
+            "name": "AWS Certified Solutions Architect - Professional",
+            "type": "Certification",
+            "issuer": "Amazon Web Services",
+            "issue_date": "2022-04",
+            "expiry_date": "2025-04",
+            "credential_id": "AWS-PSA-123",
+            "description": null
+          }
+        ]
+      },
+      "raw_model_output": "{\"certifications\": [{\"name\": \"Certified Scrum Master (CSM)\", \"type\": \"Professional\", \"issuer\": \"Scrum Alliance\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": \"This is an internationally recognized certification that validates your knowledge and experience in leading Agile teams using the Scrum framework.\"], \"certification_url\": null}, {\"name\": \"Certified Scrum Product Owner (CSPO)\", \"type\": \"Professional\", \"issuer\": \"Scrum Alliance\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": \"This is an internationally recognized certification that validates your knowledge and experience in leading Agile teams using the Scrum framework.\", \"certification_url\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 6
+      },
+      "raw_field_scores": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 6
+      }
+    },
+    {
+      "id": "certifications-02",
+      "task": "certifications",
+      "focus": "license type preserved distinctly",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "certifications": [
+          {
+            "name": "Professional Engineer License",
+            "type": "License",
+            "issuer": "State Board",
+            "issue_date": "2018",
+            "expiry_date": "2027-12",
+            "credential_id": "PE-44821",
+            "description": "Civil engineering license"
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "certifications": [
+          {
+            "name": "Professional Engineer License",
+            "type": "License",
+            "issuer": "State Board",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": null
+          },
+          {
+            "name": "Civil Engineering License",
+            "type": "License",
+            "issuer": "State Board",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": null
+          }
+        ]
+      },
+      "expected": {
+        "certifications": [
+          {
+            "name": "Professional Engineer License",
+            "type": "License",
+            "issuer": "State Board",
+            "issue_date": "2018",
+            "expiry_date": "2027-12",
+            "credential_id": "PE-44821",
+            "description": "Civil engineering license"
+          }
+        ]
+      },
+      "raw_model_output": "{\"certifications\": [{\"name\": \"Professional Engineer License\", \"type\": \"license\", \"issuer\": \"State Board\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"Civil Engineering License\", \"type\": \"license\", \"issuer\": \"State Board\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 7
+      },
+      "raw_field_scores": {
+        "precision": 0.5,
+        "recall": 0.42857142857142855,
+        "f1": 0.4615384615384615,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.3,
+        "field_count": 10
+      }
+    },
+    {
+      "id": "certifications-03",
+      "task": "certifications",
+      "focus": "placeholder fields and repeated entry",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "certifications": [
+          {
+            "name": "First Aid Training",
+            "type": "Course",
+            "issuer": "Red Cross",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": "First Aid Training"
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "certifications": [
+          {
+            "name": "Certified Public Accountant",
+            "type": "CPA",
+            "issuer": "American Institute of Certified Public Accountants (AICPA)",
+            "issue_date": "2014",
+            "expiry_date": "2024",
+            "credential_id": "CPA",
+            "description": "Certified Public Accountant"
+          },
+          {
+            "name": "Certified Information Systems Security Professional (CISSP)",
+            "type": "security professional",
+            "issuer": "ISC(+) Certification Board",
+            "issue_date": "2015",
+            "expiry_date": "2025",
+            "credential_id": "CISSP",
+            "description": "Certified Information Systems Security Professional (CISSP)"
+          }
+        ]
+      },
+      "expected": {
+        "certifications": [
+          {
+            "name": "First Aid Training",
+            "type": "Course",
+            "issuer": "Red Cross",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": "First Aid Training"
+          }
+        ]
+      },
+      "raw_model_output": "{\"certifications\": [{\"name\": \"Certified Public Accountant\", \"type\": \"CPA\", \"issuer\": \"American Institute of Certified Public Accountants (AICPA)\", \"issue_date\": \"2014\", \"expiry_date\": \"2024\", \"credential_id\": \"CPA\", \"description\": \"Certified Public Accountant\"}, {\"name\": \"Certified Information Systems Security Professional (CISSP)\", \"type\": \"security professional\", \"issuer\": \"ISC(+) Certification Board\", \"issue_date\": \"2015\", \"expiry_date\": \"2025\", \"credential_id\": \"CISSP\", \"description\": \"Certified Information Systems Security Professional (CISSP)\"}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 4
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 18
+      }
+    },
+    {
+      "id": "certifications-04",
+      "task": "certifications",
+      "focus": "punctuation-heavy credential ID",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "certifications": [
+          {
+            "name": "Scrum Master (CSM)",
+            "type": "Certification",
+            "issuer": "Scrum Alliance",
+            "issue_date": "06/2021",
+            "expiry_date": null,
+            "credential_id": "CSM: 000-123",
+            "description": "Agile delivery"
+          }
+        ]
+      },
+      "raw_prediction_canonical": {
+        "certifications": [
+          {
+            "name": "Certified Scrum Master",
+            "type": "Certification",
+            "issuer": "Scrum Alliance",
+            "issue_date": "06/2021",
+            "expiry_date": null,
+            "credential_id": "CSM: 000-123",
+            "description": "Agile delivery"
+          },
+          {
+            "name": "Project Management Professional (PMP)",
+            "type": "Certification",
+            "issuer": "Project Management Institute (PMI)",
+            "issue_date": "05/2021",
+            "expiry_date": "05/2024",
+            "credential_id": "PMP: 000-123",
+            "description": "Project management and leadership skills"
+          }
+        ]
+      },
+      "expected": {
+        "certifications": [
+          {
+            "name": "Scrum Master (CSM)",
+            "type": "Certification",
+            "issuer": "Scrum Alliance",
+            "issue_date": "06/2021",
+            "expiry_date": null,
+            "credential_id": "CSM: 000-123",
+            "description": "Agile delivery"
+          }
+        ]
+      },
+      "raw_model_output": "{\"certifications\": [{\"name\": \"Certified Scrum Master\", \"type\": \"certificate\", \"issuer\": \"Scrum Alliance\", \"issue_date\": \"06/2021\", \"expiry_date\": \"none\", \"credential_id\": \"CSM: 000-123\", \"description\": \"Agile delivery\"}, {\"name\": \"Project Management Professional (PMP)\", \"type\": \"certificate\", \"issuer\": \"Project Management Institute (PMI)\", \"issue_date\": \"05/2021\", \"expiry_date\": \"05/2024\", \"credential_id\": \"PMP: 000-123\", \"description\": \"Project management and leadership skills\"}]}",
+      "field_scores": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 1.0,
+        "field_count": 6
+      },
+      "raw_field_scores": {
+        "precision": 0.38461538461538464,
+        "recall": 0.8333333333333334,
+        "f1": 0.5263157894736842,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.35714285714285715,
+        "field_count": 14
+      }
+    },
+    {
+      "id": "certifications-05",
+      "task": "certifications",
+      "focus": "no certifications, unrelated education present",
+      "passed": true,
+      "raw_passed": false,
+      "json_valid": true,
+      "prediction": {
+        "certifications": []
+      },
+      "raw_prediction_canonical": {
+        "certifications": [
+          {
+            "name": "BSc",
+            "type": "Bachelor of Science",
+            "issuer": "University of California at Berkeley",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": null
+          },
+          {
+            "name": "Physics",
+            "type": "Major",
+            "issuer": "University of California at Berkeley",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": null
+          }
+        ]
+      },
+      "expected": {
+        "certifications": []
+      },
+      "raw_model_output": "{\"certifications\": [{\"name\": \"BSc\", \"type\": \"Bachelor of Science\", \"issuer\": \"University of California at Berkeley\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}, {\"name\": \"Physics\", \"type\": \"Major\", \"issuer\": \"University of California at Berkeley\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}",
+      "field_scores": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 1.0,
+        "exact_field_match": 0.0,
+        "field_count": 0
+      },
+      "raw_field_scores": {
+        "precision": 0.0,
+        "recall": 0,
+        "f1": 0,
+        "exact_sample_match": 0.0,
+        "exact_field_match": 0.0,
+        "field_count": 6
+      }
+    }
+  ]
+}

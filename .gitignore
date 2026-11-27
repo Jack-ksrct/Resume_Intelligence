@@ -1,0 +1,38 @@
+# Local model files are too large and are not committed.
+models/*
+!models/active_adapter.json
+
+# Large local data and generated artifacts.
+datasets/
+output/
+
+# Python artifacts and environments.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Caches and build artifacts.
+.codex-build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local scratch files.
+temp_*.py
+*.tmp
+*.bak
+
+# Secrets and local configuration.
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# OS files.
+.DS_Store
+Thumbs.db

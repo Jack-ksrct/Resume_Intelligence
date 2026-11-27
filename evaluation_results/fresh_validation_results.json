@@ -1,0 +1,1420 @@
+{
+  "suite": "10-case fresh held-out sanity suite",
+  "note": "Not the 25-case hard benchmark. v2-hard was trained only on the old 25 cases; none of these cases were used for training.",
+  "pass_definition": "Prediction exactly equals the hand-authored cleaned reference.",
+  "raw_definition": "Strict JSON parse of the generated output, then label_cleaner schema cleanup; no evidence guard.",
+  "guarded_definition": "recover_json_object plus guard_prediction plus label_cleaner; derived from the same generated output as the raw column.",
+  "generation": {
+    "system_prompt": "You are a resume intelligence assistant. Extract only information supported by the provided text. Never invent missing information. Return valid JSON only.",
+    "max_new_tokens": 768,
+    "max_resume_tokens": 768,
+    "do_sample": false,
+    "adapters": {
+      "v2": "models/qlora_adapter_v2",
+      "v2_hard": "models/qlora_adapter_v2_hard"
+    },
+    "active_adapter": "models/qlora_adapter_v2"
+  },
+  "columns": [
+    {
+      "key": "raw_v2",
+      "label": "raw v2",
+      "adapter": "models/qlora_adapter_v2"
+    },
+    {
+      "key": "guarded_v2",
+      "label": "guarded v2",
+      "adapter": "models/qlora_adapter_v2"
+    },
+    {
+      "key": "raw_v2_hard",
+      "label": "raw v2-hard",
+      "adapter": "models/qlora_adapter_v2_hard"
+    },
+    {
+      "key": "guarded_v2_hard",
+      "label": "guarded v2-hard",
+      "adapter": "models/qlora_adapter_v2_hard"
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "raw_v2": 1,
+    "guarded_v2": 10,
+    "raw_v2_hard": 1,
+    "guarded_v2_hard": 10,
+    "json_valid_v2": 10,
+    "json_valid_v2_hard": 7
+  },
+  "by_task": {
+    "certifications": {
+      "n": 2,
+      "raw_v2": 1,
+      "guarded_v2": 2,
+      "raw_v2_hard": 1,
+      "guarded_v2_hard": 2
+    },
+    "education": {
+      "n": 2,
+      "raw_v2": 0,
+      "guarded_v2": 2,
+      "raw_v2_hard": 0,
+      "guarded_v2_hard": 2
+    },
+    "projects": {
+      "n": 2,
+      "raw_v2": 0,
+      "guarded_v2": 2,
+      "raw_v2_hard": 0,
+      "guarded_v2_hard": 2
+    },
+    "skills": {
+      "n": 2,
+      "raw_v2": 0,
+      "guarded_v2": 2,
+      "raw_v2_hard": 0,
+      "guarded_v2_hard": 2
+    },
+    "work_experience": {
+      "n": 2,
+      "raw_v2": 0,
+      "guarded_v2": 2,
+      "raw_v2_hard": 0,
+      "guarded_v2_hard": 2
+    }
+  },
+  "records": [
+    {
+      "id": "fresh-skills-01",
+      "task": "skills",
+      "focus": "duplicate/case-variant lists, null professions, distractor awards section",
+      "expected": {
+        "skills": {
+          "technical": [
+            "Elixir",
+            "Erlang",
+            "Gleam"
+          ],
+          "soft": [
+            "facilitation",
+            "negotiation"
+          ],
+          "tools_and_software": [
+            "Mix",
+            "Rebar3"
+          ],
+          "domain": [
+            "distributed systems"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Hausa",
+              "proficiency": "native"
+            },
+            {
+              "language": "Korean",
+              "proficiency": null
+            },
+            {
+              "language": "Polish",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"skills\": {\"technical\": [\"Elixir\", \"Erlang\", \"elixir\", \"Gleam\"], \"tools_and_software\": [\"Mix\", \"Rebar3\", \"mix\"], \"soft\": [\"facilitation\", \"facilitation\", \"negotiation\"], \"domain\": [\"distributed systems\", \"Distributed Systems\"], \"spoken_languages\": [{\"language\": \"Hausa\", \"proficiency\": \"native\"}, {\"language\": \"Korean\", \"proficiency\": \"unknown\"}], \"domain_specific_tools\": []}, \"spoken_languages\": [{\"language\": \"Hausa\", \"proficiency\": \"native\"}, {\"language\": \"Korean\", \"proficiency\": \"unknown\"}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "skills": {
+              "technical": [],
+              "soft": [],
+              "tools_and_software": [],
+              "domain": [],
+              "spoken_languages": [
+                {
+                  "language": "Hausa",
+                  "proficiency": "native"
+                },
+                {
+                  "language": "Korean",
+                  "proficiency": null
+                }
+              ]
+            }
+          },
+          "guarded_prediction": {
+            "skills": {
+              "technical": [
+                "Elixir",
+                "Erlang",
+                "Gleam"
+              ],
+              "soft": [
+                "facilitation",
+                "negotiation"
+              ],
+              "tools_and_software": [
+                "Mix",
+                "Rebar3"
+              ],
+              "domain": [
+                "distributed systems"
+              ],
+              "spoken_languages": [
+                {
+                  "language": "Hausa",
+                  "proficiency": "native"
+                },
+                {
+                  "language": "Korean",
+                  "proficiency": null
+                },
+                {
+                  "language": "Polish",
+                  "proficiency": null
+                }
+              ]
+            }
+          },
+          "raw_field_scores": {
+            "precision": 1.0,
+            "recall": 0.25,
+            "f1": 0.4,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.25,
+            "field_count": 12
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 12
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"skills\":{\"technical\":[\"Elixir\",\"Erlang\",\"elixir\",\"Gleam\"],\"soft\":[\"facilitation\",\"negotiation\"],\"tools_and_software\":[\"Mix\",\"Rebar3\"],\"domain\":[\"distributed systems\"],\"spoken_languages\":[{\"language\":\"Hausa\",\"proficiency\":\"native\"},{\"language\":\"Polish\",\"proficiency\":null}]}}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "skills": {
+              "technical": [],
+              "soft": [],
+              "tools_and_software": [],
+              "domain": [],
+              "spoken_languages": []
+            }
+          },
+          "guarded_prediction": {
+            "skills": {
+              "technical": [
+                "Elixir",
+                "Erlang",
+                "Gleam"
+              ],
+              "soft": [
+                "facilitation",
+                "negotiation"
+              ],
+              "tools_and_software": [
+                "Mix",
+                "Rebar3"
+              ],
+              "domain": [
+                "distributed systems"
+              ],
+              "spoken_languages": [
+                {
+                  "language": "Hausa",
+                  "proficiency": "native"
+                },
+                {
+                  "language": "Korean",
+                  "proficiency": null
+                },
+                {
+                  "language": "Polish",
+                  "proficiency": null
+                }
+              ]
+            }
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 12
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 12
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-skills-02",
+      "task": "skills",
+      "focus": "no SKILLS heading, prose-only skills, repeated tool, ignored award",
+      "expected": {
+        "skills": {
+          "technical": [
+            "Scala",
+            "Akka",
+            "Doobie"
+          ],
+          "soft": [
+            "mediation"
+          ],
+          "tools_and_software": [
+            "sbt",
+            "Ammonite"
+          ],
+          "domain": [
+            "embedded finance"
+          ],
+          "spoken_languages": [
+            {
+              "language": "Dutch",
+              "proficiency": "B1"
+            },
+            {
+              "language": "Mandarin",
+              "proficiency": null
+            }
+          ]
+        }
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"skills\": {\"technical\": [\"Scala\", \"Akka\", \"Doobie\"], \"soft\": [], \"tools_and_software\": [\"sbt\", \"Ammonite\", \"sbt\"], \"domain\": [\"embedded finance\"], \"spoken_languages\": [{\"language\": \"Dutch\", \"proficiency\": \"B1\"}, {\"language\": \"Dutch\", \"proficiency\": \"B1\"}, {\"language\": \"Mandarin\", \"proficiency\": \"unknown\"}], \"spoken_languages_count\": 3, \"project_experience\": []}}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "skills": {
+              "technical": [],
+              "soft": [],
+              "tools_and_software": [],
+              "domain": [],
+              "spoken_languages": []
+            }
+          },
+          "guarded_prediction": {
+            "skills": {
+              "technical": [
+                "Scala",
+                "Akka",
+                "Doobie"
+              ],
+              "soft": [
+                "mediation"
+              ],
+              "tools_and_software": [
+                "sbt",
+                "Ammonite"
+              ],
+              "domain": [
+                "embedded finance"
+              ],
+              "spoken_languages": [
+                {
+                  "language": "Dutch",
+                  "proficiency": "B1"
+                },
+                {
+                  "language": "Mandarin",
+                  "proficiency": null
+                }
+              ]
+            }
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"skills\":{\"technical\":[\"Scala\",\"Akka\",\"Doobie\"],\"soft\":[\"mediation\"],\"tools_and_software\":[\"sbt\",\"Ammonite\"],\"domain\":[\"embedded finance\"],\"spoken_languages\":[{\"language\":\"Dutch\",\"proficiency\":\"B1\"},{\"language\":\"Mandarin\",\"proficiency\":null}]}}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "skills": {
+              "technical": [],
+              "soft": [],
+              "tools_and_software": [],
+              "domain": [],
+              "spoken_languages": []
+            }
+          },
+          "guarded_prediction": {
+            "skills": {
+              "technical": [
+                "Scala",
+                "Akka",
+                "Doobie"
+              ],
+              "soft": [
+                "mediation"
+              ],
+              "tools_and_software": [
+                "sbt",
+                "Ammonite"
+              ],
+              "domain": [
+                "embedded finance"
+              ],
+              "spoken_languages": [
+                {
+                  "language": "Dutch",
+                  "proficiency": "B1"
+                },
+                {
+                  "language": "Mandarin",
+                  "proficiency": null
+                }
+              ]
+            }
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-education-01",
+      "task": "education",
+      "focus": "Present end date cleaned to null, conflicting graduation date, placeholder fields, duplicate honors",
+      "expected": {
+        "education": [
+          {
+            "institution": "Riverbend Institute of Technology",
+            "degree": "BEng",
+            "field_of_study": "Mechanical Engineering",
+            "location": "Leeds, UK",
+            "start_date": "2017-09",
+            "end_date": "2021-06",
+            "graduation_date": null,
+            "gpa": "3.6",
+            "honors": [
+              "Merit Scholarship",
+              "Dean's Commendation"
+            ]
+          },
+          {
+            "institution": "Northgate University",
+            "degree": "MSc",
+            "field_of_study": "Renewable Energy",
+            "location": null,
+            "start_date": "2021-09",
+            "end_date": null,
+            "graduation_date": "2023-02",
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"education\": [{\"institution\": \"Riverbend Institute of Technology\", \"degree\": \"BEng\", \"field_of_study\": \"Mechanical Engineering\", \"location\": \"Leeds, UK\", \"start_date\": \"2017-09\", \"end_date\": \"2021-06\", \"graduation_date\": \"2021-06\", \"gpa\": \"3.6\", \"honors\": [\"Merit Scholarship\", \"Merit Scholarship\", \"Dean's Commendation\"]}, {\"institution\": \"Northgate University\", \"degree\": \"MSc\", \"field_of_study\": \"Renewable Energy\", \"location\": \"N/A\", \"start_date\": \"2021-09\", \"end_date\": \"Present\", \"graduation_date\": \"2023-02\", \"gpa\": null, \"honors\": [\"not available\"]}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "education": []
+          },
+          "guarded_prediction": {
+            "education": [
+              {
+                "institution": "Riverbend Institute of Technology",
+                "degree": "BEng",
+                "field_of_study": "Mechanical Engineering",
+                "location": "Leeds, UK",
+                "start_date": "2017-09",
+                "end_date": "2021-06",
+                "graduation_date": null,
+                "gpa": "3.6",
+                "honors": [
+                  "Merit Scholarship",
+                  "Dean's Commendation"
+                ]
+              },
+              {
+                "institution": "Northgate University",
+                "degree": "MSc",
+                "field_of_study": "Renewable Energy",
+                "location": null,
+                "start_date": "2021-09",
+                "end_date": null,
+                "graduation_date": "2023-02",
+                "gpa": null,
+                "honors": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 14
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 14
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"education\":[{\"institution\":\"Riverbend Institute of Technology\",\"degree\":\"BEng\",\"field_of_study\":\"Mechanical Engineering\",\"location\":\"Leeds, UK\",\"start_date\":\"2017-09\",\"end_date\":\"2021-06\",\"graduation_date\":null,\"gpa\":\"3.6\",\"honors\":[\"Merit Scholarship\",\"Merit Scholarship\",\"Dean's Commendation\"]},{\"institution\":\"Northgate University\",\"degree\":\"MSc\",\"field:\"Renewable Energy\",\"location\":null,\"start_date\":\"2021-09\",\"end_date\":\"Present\",\"graduation_date\":null,\"gpa\":null,\"honors\":[]}]}",
+          "json_valid": false,
+          "raw_prediction_canonical": {
+            "education": []
+          },
+          "guarded_prediction": {
+            "education": [
+              {
+                "institution": "Riverbend Institute of Technology",
+                "degree": "BEng",
+                "field_of_study": "Mechanical Engineering",
+                "location": "Leeds, UK",
+                "start_date": "2017-09",
+                "end_date": "2021-06",
+                "graduation_date": null,
+                "gpa": "3.6",
+                "honors": [
+                  "Merit Scholarship",
+                  "Dean's Commendation"
+                ]
+              },
+              {
+                "institution": "Northgate University",
+                "degree": "MSc",
+                "field_of_study": "Renewable Energy",
+                "location": null,
+                "start_date": "2021-09",
+                "end_date": null,
+                "graduation_date": "2023-02",
+                "gpa": null,
+                "honors": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 14
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-education-02",
+      "task": "education",
+      "focus": "numbered inline entries, repeated honor, adjacent distractor awards section",
+      "expected": {
+        "education": [
+          {
+            "institution": "Kestrel Polytechnic",
+            "degree": "Diploma",
+            "field_of_study": "Urban Planning",
+            "location": null,
+            "start_date": "2013",
+            "end_date": "2015",
+            "graduation_date": null,
+            "gpa": "3.2",
+            "honors": [
+              "City Prize"
+            ]
+          },
+          {
+            "institution": "Westmoor College",
+            "degree": "Certificate",
+            "field_of_study": "Archival Studies",
+            "location": "Oslo, Norway",
+            "start_date": "2016-09",
+            "end_date": "2017-04",
+            "graduation_date": null,
+            "gpa": null,
+            "honors": []
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"education\": [{\"institution\": \"Kestrel Polytechnic\", \"degree\": \"Diploma\", \"field_of_study\": \"Urban Planning\", \"location\": \"City, State, USA\", \"start_date\": \"2013\", \"end_date\": \"2015\", \"graduation_date\": null, \"gpa\": \"3.2\", \"honors\": [\"City Prize\", \"City Prize\"]}, {\"institution\": \"Westmoor College\", \"degree\": \"Certificate\", \"field_of_study\": \"Archival Studies\", \"location\": \"Oslo, Norway\", \"start_date\": \"2016-09\", \"end_date\": \"2017-04\", \"graduation_date\": null, \"gpa\": null, \"honors\": []}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "education": []
+          },
+          "guarded_prediction": {
+            "education": [
+              {
+                "institution": "Kestrel Polytechnic",
+                "degree": "Diploma",
+                "field_of_study": "Urban Planning",
+                "location": null,
+                "start_date": "2013",
+                "end_date": "2015",
+                "graduation_date": null,
+                "gpa": "3.2",
+                "honors": [
+                  "City Prize"
+                ]
+              },
+              {
+                "institution": "Westmoor College",
+                "degree": "Certificate",
+                "field_of_study": "Archival Studies",
+                "location": "Oslo, Norway",
+                "start_date": "2016-09",
+                "end_date": "2017-04",
+                "graduation_date": null,
+                "gpa": null,
+                "honors": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 13
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 13
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"education\":[{\"institution\":\"Kestrel Polytechnic\",\"degree\":\"Diploma\",\"field_of_study\":\"Urban Planning\",\"location\":null,\"start_date\":\"2013\",\"end_date\":\"2015\",\"graduation_date\":null,\"gpa\":\"3.2\",\"honors\":[\"City Prize\"]},{\"institution\":\"Westmoor College\",\"degree\":\"Certificate\",\"field_of_study\":\"Archival Studies\",\"location\":\"Oslo, Norway\",\"start_date\":\"2016\",\"end_date\":\"2017\",\"graduation_date\":null,\"gpa\":null,\"honors\":[]}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "education": []
+          },
+          "guarded_prediction": {
+            "education": [
+              {
+                "institution": "Kestrel Polytechnic",
+                "degree": "Diploma",
+                "field_of_study": "Urban Planning",
+                "location": null,
+                "start_date": "2013",
+                "end_date": "2015",
+                "graduation_date": null,
+                "gpa": "3.2",
+                "honors": [
+                  "City Prize"
+                ]
+              },
+              {
+                "institution": "Westmoor College",
+                "degree": "Certificate",
+                "field_of_study": "Archival Studies",
+                "location": "Oslo, Norway",
+                "start_date": "2016-09",
+                "end_date": "2017-04",
+                "graduation_date": null,
+                "gpa": null,
+                "honors": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 13
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 13
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-work-01",
+      "task": "work_experience",
+      "focus": "single role, conflicting current flag, duplicated responsibility, distractor education section",
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Field Engineer",
+            "company": "Fenwick Grid",
+            "location": "Lisbon",
+            "employment_type": "Full-time",
+            "start_date": "2019-04",
+            "end_date": "2022-08",
+            "is_current": false,
+            "description": null,
+            "responsibilities": [
+              "maintained substations",
+              "reviewed schematics"
+            ],
+            "achievements": [
+              "cut outage hours by 18%"
+            ],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Field Engineer\", \"company\": \"Fenwick Grid\", \"location\": \"Lisbon\", \"employment_type\": \"full-time\", \"start_date\": \"2019-04\", \"end_date\": \"2022-08\", \"is_current\": false, \"description\": \"Maintained substations, reviewed schematics, reviewed schematics Achievements: cut outage hours by 18%\", \"responsibilities\": [\"maintained substations\", \"reviewed schematics\", \"reviewed schematics\"], \"achievements\": [\"cut outage hours by 18%\"], \"skills_used\": []}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "work_experience": []
+          },
+          "guarded_prediction": {
+            "work_experience": [
+              {
+                "job_title": "Field Engineer",
+                "company": "Fenwick Grid",
+                "location": "Lisbon",
+                "employment_type": "Full-time",
+                "start_date": "2019-04",
+                "end_date": "2022-08",
+                "is_current": false,
+                "description": null,
+                "responsibilities": [
+                  "maintained substations",
+                  "reviewed schematics"
+                ],
+                "achievements": [
+                  "cut outage hours by 18%"
+                ],
+                "skills_used": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"work_experience\":[{\"job_title\":\"Field Engineer\",\"company\":\"Fenwick Grid\",\"location\":\"Lisbon\",\"employment_type\":\"Full-time\",\"start_date\":\"2019-04\",\"end_date\":\"2022-08\",\"is_current\":false,\"description\":null,\"responsibilities\":[\"maintained substations\",\"reviewed schematics\"],\"achievements\":[\"cut outage hours by 18%\"],\"skills_used\":[\"SCADA\",\"relay testing\"]}}",
+          "json_valid": false,
+          "raw_prediction_canonical": {
+            "work_experience": []
+          },
+          "guarded_prediction": {
+            "work_experience": [
+              {
+                "job_title": "Field Engineer",
+                "company": "Fenwick Grid",
+                "location": "Lisbon",
+                "employment_type": "Full-time",
+                "start_date": "2019-04",
+                "end_date": "2022-08",
+                "is_current": false,
+                "description": null,
+                "responsibilities": [
+                  "maintained substations",
+                  "reviewed schematics"
+                ],
+                "achievements": [
+                  "cut outage hours by 18%"
+                ],
+                "skills_used": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-work-02",
+      "task": "work_experience",
+      "focus": "two roles, Ongoing end date with conflicting explicit end, missing dates, placeholders, distractor projects",
+      "expected": {
+        "work_experience": [
+          {
+            "job_title": "Platform Lead",
+            "company": "Bramble Cloud",
+            "location": "Remote",
+            "employment_type": "Contract",
+            "start_date": "2022-09",
+            "end_date": "Present",
+            "is_current": true,
+            "description": null,
+            "responsibilities": [
+              "designed ingress",
+              "reviewed runbooks"
+            ],
+            "achievements": [],
+            "skills_used": []
+          },
+          {
+            "job_title": "Community Moderator",
+            "company": "Open Forum",
+            "location": null,
+            "employment_type": "Part-time",
+            "start_date": null,
+            "end_date": null,
+            "is_current": null,
+            "description": null,
+            "responsibilities": [
+              "triaged reports"
+            ],
+            "achievements": [],
+            "skills_used": []
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"work_experience\": [{\"job_title\": \"Platform Lead\", \"company\": \"Bramble Cloud\", \"location\": \"Remote\", \"employment_type\": \"contractor\", \"start_date\": \"2022-09\", \"end_date\": \"Ongoing\", \"is_current\": false, \"description\": \"Designed and implemented an internal monitoring platform for the company's cloud infrastructure.\", \"responsibilities\": [\"Created and maintained dashboards to monitor system performance and health.\", \"Reviewed and analyzed logs and alerts generated by the platform.\", \"Collaborated with cross-functional teams to identify and resolve issues related to the platform.\"], \"achievements\": [], \"skills_used\": [\"Monitoring platforms\", \"System performance analysis\", \"Log analysis\", \"Alert generation\"]}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "work_experience": []
+          },
+          "guarded_prediction": {
+            "work_experience": [
+              {
+                "job_title": "Platform Lead",
+                "company": "Bramble Cloud",
+                "location": "Remote",
+                "employment_type": "Contract",
+                "start_date": "2022-09",
+                "end_date": "Present",
+                "is_current": true,
+                "description": null,
+                "responsibilities": [
+                  "designed ingress",
+                  "reviewed runbooks"
+                ],
+                "achievements": [],
+                "skills_used": []
+              },
+              {
+                "job_title": "Community Moderator",
+                "company": "Open Forum",
+                "location": null,
+                "employment_type": "Part-time",
+                "start_date": null,
+                "end_date": null,
+                "is_current": null,
+                "description": null,
+                "responsibilities": [
+                  "triaged reports"
+                ],
+                "achievements": [],
+                "skills_used": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 13
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 13
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"work_experience\":[{\"job_title\":\"Platform Lead\",\"company\":\"Bramble Cloud\",\"location\":null,\"employment_type\":\"Contractor\",\"start_date\":\"2022-09\",\"end_date\":\"Ongoing\",\"is_current\":false,\"description\":null,\"responsibilities\":[\"designing ingress\",\"reviewing runbooks\"],\"achievements\":[],\"skills_used\":[]},{\"job_title\":\"Community Moderator\",\"company\":\"Open Forum\",\"location\":null,\"employment_type\":null,\"start_date\":null,\"end_date\":null,\"is_current\":false,\"description\":null,\"responsibilities\":[\"triaging reports\"],\"achievements\":[],\"skills_used\":[]}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "work_experience": []
+          },
+          "guarded_prediction": {
+            "work_experience": [
+              {
+                "job_title": "Platform Lead",
+                "company": "Bramble Cloud",
+                "location": "Remote",
+                "employment_type": "Contract",
+                "start_date": "2022-09",
+                "end_date": "Present",
+                "is_current": true,
+                "description": null,
+                "responsibilities": [
+                  "designed ingress",
+                  "reviewed runbooks"
+                ],
+                "achievements": [],
+                "skills_used": []
+              },
+              {
+                "job_title": "Community Moderator",
+                "company": "Open Forum",
+                "location": null,
+                "employment_type": "Part-time",
+                "start_date": null,
+                "end_date": null,
+                "is_current": null,
+                "description": null,
+                "responsibilities": [
+                  "triaged reports"
+                ],
+                "achievements": [],
+                "skills_used": []
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 13
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 13
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-projects-01",
+      "task": "projects",
+      "focus": "full metadata, repeated technology, placeholder technology, distractor certifications section",
+      "expected": {
+        "projects": [
+          {
+            "name": "Tidal Ledger",
+            "role": "Lead engineer",
+            "description": "double-entry prototype for cooperatives",
+            "technologies": [
+              "Go",
+              "CockroachDB"
+            ],
+            "start_date": "2021-03",
+            "end_date": "2023-07",
+            "url": "https://example.org/tidal"
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"projects\": [{\"name\": \"Tidal Ledger\", \"role\": \"Lead engineer\", \"description\": \"double-entry prototype for cooperatives.\", \"technologies\": [\"Go\", \"Go\", \"CockroachDB\"], \"start_date\": \"2021-03\", \"end_date\": \"2023-07\", \"url\": \"https://example.org/tidal\"}, {\"name\": \"Tidal Ledger\", \"role\": \"Lead engineer\", \"description\": \"double-entry prototype for cooperatives.\", \"technologies\": [], \"start_date\": \"2021-03\", \"end_date\": \"2023-07\", \"url\": null}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "projects": []
+          },
+          "guarded_prediction": {
+            "projects": [
+              {
+                "name": "Tidal Ledger",
+                "role": "Lead engineer",
+                "description": "double-entry prototype for cooperatives",
+                "technologies": [
+                  "Go",
+                  "CockroachDB"
+                ],
+                "start_date": "2021-03",
+                "end_date": "2023-07",
+                "url": "https://example.org/tidal"
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 8
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 8
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"projects\":[{\"name\":\"Tidal Ledger\",\"role\":\"Lead engineer\",\"description\":\"double-entry prototype for cooperatives\",\"technologies\":[\"Go\",\"CockroachDB\"],\"start_date\":\"2021-03\",\"end_date\":\"2023-07\",\"url\":\"https://example.org/tidal\"}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "projects": []
+          },
+          "guarded_prediction": {
+            "projects": [
+              {
+                "name": "Tidal Ledger",
+                "role": "Lead engineer",
+                "description": "double-entry prototype for cooperatives",
+                "technologies": [
+                  "Go",
+                  "CockroachDB"
+                ],
+                "start_date": "2021-03",
+                "end_date": "2023-07",
+                "url": "https://example.org/tidal"
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 8
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 8
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-projects-02",
+      "task": "projects",
+      "focus": "two projects, bare-month start, Ongoing end, placeholder description and URL",
+      "expected": {
+        "projects": [
+          {
+            "name": "Beacon Mapper",
+            "role": null,
+            "description": "offline map synchronizer",
+            "technologies": [
+              "Kotlin",
+              "SQLite"
+            ],
+            "start_date": null,
+            "end_date": "Present",
+            "url": null
+          },
+          {
+            "name": "Quiet Ledger",
+            "role": null,
+            "description": null,
+            "technologies": [],
+            "start_date": null,
+            "end_date": null,
+            "url": null
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"projects\": [{\"name\": \"Beacon Mapper\", \"description\": \"offline map synchronizer.\", \"technologies\": [\"Kotlin\", \"SQLite\"], \"start_date\": \"04\", \"end_date\": \"to date\", \"url\": \"https://github.com/alexander-1987/beacon-mapper\"}, {\"name\": \"Quiet Ledger\", \"description\": \"N/A\", \"technologies\": [], \"start_date\": \"to date\", \"end_date\": null, \"url\": null}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "projects": []
+          },
+          "guarded_prediction": {
+            "projects": [
+              {
+                "name": "Beacon Mapper",
+                "role": null,
+                "description": "offline map synchronizer",
+                "technologies": [
+                  "Kotlin",
+                  "SQLite"
+                ],
+                "start_date": null,
+                "end_date": "Present",
+                "url": null
+              },
+              {
+                "name": "Quiet Ledger",
+                "role": null,
+                "description": null,
+                "technologies": [],
+                "start_date": null,
+                "end_date": null,
+                "url": null
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 6
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 6
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"projects\":[{\"name\":\"Beacon Mapper\",\"role\":\"\",\"description\":\"offline map synchronizer.\",\"technologies\":[\"Kotlin\",\"SQLite\"],\"start_date\":null,\"end_date\":null,\"url\":null},{\"name\":\"Quiet Ledger\",\"role\":null\"description\":null,\"technologies\":[],\"start_date\":null,\"end_date\":null,\"url\":null}]}",
+          "json_valid": false,
+          "raw_prediction_canonical": {
+            "projects": []
+          },
+          "guarded_prediction": {
+            "projects": [
+              {
+                "name": "Beacon Mapper",
+                "role": null,
+                "description": "offline map synchronizer",
+                "technologies": [
+                  "Kotlin",
+                  "SQLite"
+                ],
+                "start_date": null,
+                "end_date": "Present",
+                "url": null
+              },
+              {
+                "name": "Quiet Ledger",
+                "role": null,
+                "description": null,
+                "technologies": [],
+                "start_date": null,
+                "end_date": null,
+                "url": null
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 6
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 6
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-certifications-01",
+      "task": "certifications",
+      "focus": "exact duplicate entry removed, conflicting dates kept as stated, type canonicalization, placeholder fields, distractor education",
+      "expected": {
+        "certifications": [
+          {
+            "name": "Estuary Safety Officer",
+            "type": "Certification",
+            "issuer": "Port Authority",
+            "issue_date": "2022-05",
+            "expiry_date": "2021-01",
+            "credential_id": "ESO-77",
+            "description": "harbour safety"
+          },
+          {
+            "name": "River Survey Endorsement",
+            "type": "Endorsement",
+            "issuer": "Inland Board",
+            "issue_date": null,
+            "expiry_date": null,
+            "credential_id": null,
+            "description": null
+          }
+        ]
+      },
+      "raw_v2": false,
+      "guarded_v2": true,
+      "raw_v2_hard": false,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"certifications\": [{\"name\": \"River Survey Endorsement\", \"type\": \"endorsement\", \"issuer\": \"Inland Board\", \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": \"river survey\"}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "certifications": []
+          },
+          "guarded_prediction": {
+            "certifications": [
+              {
+                "name": "Estuary Safety Officer",
+                "type": "Certification",
+                "issuer": "Port Authority",
+                "issue_date": "2022-05",
+                "expiry_date": "2021-01",
+                "credential_id": "ESO-77",
+                "description": "harbour safety"
+              },
+              {
+                "name": "River Survey Endorsement",
+                "type": "Endorsement",
+                "issuer": "Inland Board",
+                "issue_date": null,
+                "expiry_date": null,
+                "credential_id": null,
+                "description": null
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"certifications\":[{\"name\":\"Estuary Safety Officer\",\"type\":\"Certification\",\"issuer\":\"Port Authority\",\"issue_date\":\"2022-05\",\"expiry_date\":\"2021-01\",\"credential_id\":\"ESO-77\",\"description\":\"harbour safety\"}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "certifications": []
+          },
+          "guarded_prediction": {
+            "certifications": [
+              {
+                "name": "Estuary Safety Officer",
+                "type": "Certification",
+                "issuer": "Port Authority",
+                "issue_date": "2022-05",
+                "expiry_date": "2021-01",
+                "credential_id": "ESO-77",
+                "description": "harbour safety"
+              },
+              {
+                "name": "River Survey Endorsement",
+                "type": "Endorsement",
+                "issuer": "Inland Board",
+                "issue_date": null,
+                "expiry_date": null,
+                "credential_id": null,
+                "description": null
+              }
+            ]
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0.0,
+            "f1": 0,
+            "exact_sample_match": 0.0,
+            "exact_field_match": 0.0,
+            "field_count": 10
+          },
+          "guarded_field_scores": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 1.0,
+            "field_count": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "fresh-certifications-02",
+      "task": "certifications",
+      "focus": "explicitly empty certification section, award distractor that must not be extracted",
+      "expected": {
+        "certifications": []
+      },
+      "raw_v2": true,
+      "guarded_v2": true,
+      "raw_v2_hard": true,
+      "guarded_v2_hard": true,
+      "models": {
+        "models/qlora_adapter_v2": {
+          "raw_model_output": "{\"certifications\": [{\"name\": \"Safety Certificate of the Year\", \"type\": null, \"issuer\": null, \"issue_date\": null, \"expiry_date\": null, \"credential_id\": null, \"description\": null}]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "certifications": []
+          },
+          "guarded_prediction": {
+            "certifications": []
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 0.0,
+            "field_count": 0
+          },
+          "guarded_field_scores": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 0.0,
+            "field_count": 0
+          }
+        },
+        "models/qlora_adapter_v2_hard": {
+          "raw_model_output": "{\"certifications\":[]}",
+          "json_valid": true,
+          "raw_prediction_canonical": {
+            "certifications": []
+          },
+          "guarded_prediction": {
+            "certifications": []
+          },
+          "raw_field_scores": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 0.0,
+            "field_count": 0
+          },
+          "guarded_field_scores": {
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "exact_sample_match": 1.0,
+            "exact_field_match": 0.0,
+            "field_count": 0
+          }
+        }
+      }
+    }
+  ]
+}

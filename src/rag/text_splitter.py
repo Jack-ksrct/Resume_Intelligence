@@ -1,0 +1,2 @@
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+def split_documents(docs): return RecursiveCharacterTextSplitter(chunk_size=700,chunk_overlap=100).split_documents(docs)

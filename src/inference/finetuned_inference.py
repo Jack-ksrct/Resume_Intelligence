@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import os
 import time
 
 import torch
@@ -15,6 +16,47 @@ from transformers import (
 ACTIVE_ADAPTER_FILE = Path("models/active_adapter.json")
 DEFAULT_ADAPTER = "models/qlora_adapter_v2"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_HF_BASE_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+
+
+def _hf_runtime_kwargs():
+    """Return optional Hugging Face auth/revision arguments from the environment."""
+    kwargs = {}
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if token:
+        kwargs["token"] = token
+    revision = os.environ.get("HF_MODEL_REVISION", "").strip()
+    if revision:
+        kwargs["revision"] = revision
+    return kwargs
+
+
+def _quantization_config():
+    """Share the same NF4 4-bit setup for local and hosted inference."""
+    return BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=torch.float16,
+    )
+
+
+def _load_hf_merged(model_id):
+    """Load a standalone merged model hosted on Hugging Face."""
+    kwargs = _hf_runtime_kwargs()
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id,
+        device_map="auto",
+        torch_dtype=torch.float16,
+        quantization_config=_quantization_config(),
+        **kwargs,
+    )
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(model_id, **kwargs)
+    except OSError:
+        base_id = os.environ.get("HF_BASE_MODEL_ID", DEFAULT_HF_BASE_MODEL).strip()
+        tokenizer = AutoTokenizer.from_pretrained(base_id, **kwargs)
+    return model, tokenizer
 
 
 def _inside_project(path, label):
@@ -39,12 +81,22 @@ def active_adapter_dir():
 
 
 def load_finetuned(base_dir="models/base/Qwen2.5-1.5B-Instruct", adapter_dir=None):
+    """Load the active model from Hugging Face when configured, otherwise use local files.
+
+    Set HF_MODEL_ID to a standalone merged model repo such as
+    ``jack-p-0607/resume_intelligence_llm`` for hosted deployment. HF_TOKEN and
+    HF_MODEL_REVISION are optional. With no HF_MODEL_ID, the original local v2
+    adapter path is used unchanged.
+    """
+    hf_model_id = os.environ.get("HF_MODEL_ID", "").strip()
+    if hf_model_id:
+        return _load_hf_merged(hf_model_id)
+
     requested_adapter = adapter_dir or active_adapter_dir()
     base_dir = _inside_project(base_dir, "base model")
     adapter_dir = _inside_project(requested_adapter, "adapter")
     if not Path(adapter_dir,"adapter_config.json").exists(): raise FileNotFoundError(f"QLoRA adapter not found: {requested_adapter}")
-    quant=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_use_double_quant=True,bnb_4bit_compute_dtype=torch.float16)
-    model=AutoModelForCausalLM.from_pretrained(base_dir,device_map="auto",torch_dtype=torch.float16,quantization_config=quant)
+    model=AutoModelForCausalLM.from_pretrained(base_dir,device_map="auto",torch_dtype=torch.float16,quantization_config=_quantization_config())
     return PeftModel.from_pretrained(model,adapter_dir),AutoTokenizer.from_pretrained(adapter_dir)
 
 class _TimeoutStoppingCriteria(StoppingCriteria):

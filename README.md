@@ -129,6 +129,8 @@ The dashboard opens with a plain-language home page that explains the three simp
 
 The model download step may require Hugging Face access. Use the generated `models/base/Qwen2.5-1.5B-Instruct/` for the immutable base and `models/qlora_adapter_v2/` for the active adapter. The adapter depends on the base model and is not a standalone model. The original adapter remains in `models/qlora_adapter/` for comparison.
 
+For hosted deployment, the easiest option is a single Hugging Face Space running the Streamlit UI and the standalone merged model `jack-p-0607/resume_intelligence_llm`. Set `HF_MODEL_ID` in Space Secrets; add `HF_TOKEN` only if that model repo is private. With `HF_MODEL_ID` set, inference loads the merged model from Hugging Face; with it unset, local v2 behavior is unchanged. See `DEPLOYMENT.md` for the full setup.
+
 ## Limitations and safety
 
 The small 1.5B model can miss fields or generate malformed output. Resume text can include sensitive personal data; keep files local and inspect redaction before training. Job comparison is a transparent lexical overlap baseline, not a validated suitability judgment. Never use the tool for automatic hiring or rejection. Fairness claims require relevant and lawful evaluation data.

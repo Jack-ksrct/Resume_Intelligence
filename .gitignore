@@ -26,6 +26,9 @@ temp_*.py
 *.tmp
 *.bak
 
+# Local runtime logs.
+logs/streamlit_*.log
+
 # Secrets and local configuration.
 .env
 .env.*

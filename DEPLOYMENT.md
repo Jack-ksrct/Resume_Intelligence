@@ -1,6 +1,78 @@
 # Deployment guide
 
-## Recommended: one Hugging Face Space
+## Current setup: Streamlit Cloud UI + laptop model through a Cloudflare tunnel
+
+The Streamlit page runs on Streamlit Community Cloud. It sends generation requests to a
+small FastAPI service on your laptop, exposed over an encrypted Cloudflare quick tunnel.
+No model weights are uploaded anywhere, and no third-party model API is used.
+
+```text
+Browser → Streamlit Cloud (UI only)
+              │  HTTPS + bearer token
+              ▼
+        Cloudflare quick tunnel → laptop 127.0.0.1:8000
+                                      └─ v2 QLoRA model + embedding retriever
+```
+
+### 1. Run the model service on the laptop
+
+```powershell
+pip install -r requirements-laptop.txt
+python model_server.py
+```
+
+`MODEL_API_TOKEN` is read from `.env` (already generated there). The service binds only to
+`127.0.0.1:8000` and refuses to start without the token. It always loads the active v2
+adapter from `models/qlora_adapter_v2`; it ignores `MODEL_API_URL` and `HF_MODEL_ID` so it
+cannot accidentally call itself or a hosted model.
+
+### 2. Expose it through Cloudflare
+
+```powershell
+cloudflared tunnel --url http://127.0.0.1:8000
+```
+
+Copy the printed `https://…trycloudflare.com` URL. Quick tunnel URLs are temporary and
+change every time the tunnel restarts.
+
+### 3. Deploy the UI to Streamlit Community Cloud
+
+1. Push this repository to GitHub.
+2. Go to <https://share.streamlit.io/>, sign in with GitHub, and create a new app:
+   - repository: `Jack-ksrct/Resume_Intelligence`
+   - branch: `main`
+   - main file: `src/application/streamlit_app.py`
+3. In **Advanced settings → Secrets**, add:
+
+```toml
+MODEL_API_URL = "https://<your-tunnel>.trycloudflare.com"
+MODEL_API_TOKEN = "<value from .env>"
+```
+
+4. Deploy. The root `requirements.txt` installs only the light cloud UI stack.
+
+### 4. Verify
+
+1. Open the Streamlit Cloud URL.
+2. Upload `evaluation_results/live_test/live_test_resume.docx` in **Resume studio** and
+   click **Analyze my resume**. Skills, education, experience and certifications should
+   appear, all guarded against the uploaded text.
+3. Try **Ask your resume** with “Which projects mention Python?”.
+4. In **Job compatibility**, paste the backend-engineer brief and confirm the grounded
+   suggestions appear below 90% overlap.
+
+### Important notes
+
+- The uploaded file is parsed by Streamlit Cloud; the extracted resume text is sent to
+  your own laptop. The UI says this explicitly rather than claiming everything is local.
+- `/generate` and `/answer` require the bearer token; `/health` is public and reveals only
+  readiness and the active adapter name.
+- The laptop must stay awake with both `model_server.py` and the tunnel running. If either
+  stops, the cloud UI shows a clear connection error.
+- With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
+  unchanged.
+
+## Alternative: one Hugging Face Space
 
 This is the easiest and safest option for the semester project: the Streamlit UI and the model run in the same Hugging Face Space. The Space provides HTTPS, so you do not need ngrok, a custom API, CORS rules, or an exposed laptop.
 

@@ -2,6 +2,7 @@
 import base64
 import json
 import html
+import os
 import tempfile
 from pathlib import Path
 
@@ -30,6 +31,14 @@ if not LOGO.exists():
 PAGE_ICON = str(LOGO) if LOGO.exists() else "✦"
 
 st.set_page_config(page_title="Resume Intelligence", page_icon=PAGE_ICON, layout="wide", initial_sidebar_state="expanded")
+
+# Streamlit Cloud injects secrets through st.secrets; local runs use environment variables.
+try:
+    for _key in ("MODEL_API_URL", "MODEL_API_TOKEN", "REMOTE_TOKENIZER_MODEL"):
+        if _key in st.secrets:
+            os.environ[_key] = str(st.secrets[_key])
+except Exception:
+    pass
 
 st.markdown("""
 <style>
@@ -162,7 +171,10 @@ div.stButton>button:hover{color:white;transform:translateY(-1px);box-shadow:0 10
 """, unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner="Loading the local QLoRA model onto your GPU…")
+REMOTE_MODE = bool(os.environ.get("MODEL_API_URL", "").strip())
+
+
+@st.cache_resource(show_spinner="Connecting to your model…" if REMOTE_MODE else "Loading the local QLoRA model onto your GPU…")
 def model_bundle():
     return load_finetuned()
 
@@ -195,7 +207,7 @@ def render_brand():
         encoded = base64.b64encode(LOGO.read_bytes()).decode("ascii")
         st.markdown(f'''<div class="brand-logo"><img src="data:image/png;base64,{encoded}" alt="Resume Intelligence"></div>''', unsafe_allow_html=True)
     else:
-        st.markdown('''<div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">Resume Intelligence</div><div class="brand-sub">Local AI workspace</div></div></div>''', unsafe_allow_html=True)
+        st.markdown('''<div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">Resume Intelligence</div><div class="brand-sub">Resume intelligence workspace</div></div></div>''', unsafe_allow_html=True)
 
 
 training = read_json(TRAINING_RESULTS)
@@ -250,7 +262,7 @@ sidebar = st.sidebar
 render_brand()
 sidebar.markdown(
     '<div class="side-intro"><div class="side-intro-title">Your career workspace</div>'
-    '<div class="side-intro-copy">Four focused tools, one private local model.</div></div>',
+    '<div class="side-intro-copy">Four focused tools, one private laptop model.</div></div>',
     unsafe_allow_html=True,
 )
 sidebar.markdown('<div class="side-nav-label">Navigate</div>', unsafe_allow_html=True)
@@ -261,7 +273,7 @@ sidebar.markdown(
         <div class="side-status-row"><span class="side-dot"></span><div>
         <div class="side-status-label">Workspace</div>
         <div class="side-status-value">Ready to use</div></div></div>
-        <div class="side-status-foot">Your files stay on this computer<br>Results are checked against your resume</div>
+        <div class="side-status-foot">Files are parsed by the cloud page; text goes to your laptop over an encrypted tunnel<br>Results are checked against your resume</div>
     </div>''',
     unsafe_allow_html=True,
 )
@@ -420,8 +432,8 @@ if page == "Overview":
     title_block(
         "WELCOME",
         "Your resume, made easy to read.",
-        "Add a resume, see your skills clearly, and check how well you match a job. Everything stays on this computer.",
-        pill="PRIVATE · LOCAL",
+        "Add a resume, see your skills clearly, and check how well you match a job. The page runs in the cloud; the model runs on your laptop.",
+        pill="CLOUD UI · LAPTOP MODEL",
     )
 
     action_left, action_right = st.columns([1, 1])
@@ -433,7 +445,7 @@ if page == "Overview":
 
     st.markdown('<div class="eyebrow">HOW IT WORKS</div><div class="section-title">Three simple steps</div><div class="section-copy">No technical setup. Just upload, review and compare.</div>', unsafe_allow_html=True)
     steps = [
-        ("1", "Add your resume", "Upload a PDF or DOCX file. Your file stays on this computer."),
+        ("1", "Add your resume", "Upload a PDF or DOCX file. Extracted text is sent only to your laptop model."),
         ("2", "See your profile", "View your skills, experience, education and projects in one place."),
         ("3", "Compare with a job", "Paste a job description and see what matches and what to learn next."),
     ]
@@ -446,7 +458,7 @@ if page == "Overview":
     st.write("")
     st.markdown('<div class="soft-card"><div class="eyebrow">GOOD TO KNOW</div><div class="section-title">Helpful, not final</div><div class="section-copy">This tool gives you a clear starting point. Always check the results against your original resume.</div></div>', unsafe_allow_html=True)
     trust_items = [
-        ("Private", "Your resume is processed locally, not sent to an outside service."),
+        ("Private", "Your resume text goes to your own laptop, not to a third-party AI service."),
         ("Grounded", "Results are checked against what is actually written in your resume."),
         ("Clear", "Plain summaries, skill lists and practical next steps."),
     ]
@@ -468,7 +480,7 @@ elif page == "Resume studio":
         with tab_profile:
             st.markdown('<div class="section-title">A grounded profile</div><div class="section-copy">The model uses only information present in the uploaded document.</div>', unsafe_allow_html=True)
             if st.button("Analyze my resume", type="primary", key="profile"):
-                with st.spinner("Loading the local model and analyzing each resume section…"):
+                with st.spinner("Analyzing each resume section…"):
                     model, tokenizer = model_bundle()
                     progress = st.progress(0, text="Preparing focused extraction…")
                     profile, failed_sections = analyze_resume(
@@ -503,22 +515,26 @@ elif page == "Resume studio":
                     st.warning("Enter a question first.")
                 else:
                     with st.spinner("Searching resume passages and generating an answer…"):
-                        from langchain_core.documents import Document
-                        from langchain_community.vectorstores import FAISS
-                        from src.rag.embeddings import get_embeddings
-                        from src.rag.text_splitter import split_documents
-                        docs = split_documents([Document(page_content=resume_text, metadata={"source": st.session_state.get("resume_name", "resume")})])
-                        store = FAISS.from_documents(docs, get_embeddings())
-                        passages = store.similarity_search(question, k=4)
-                        context = "\n\n".join(item.page_content for item in passages)
-                        model, tokenizer = model_bundle()
-                        answer = generate(f"Answer only from this retrieved resume evidence. If absent, say not found. Cite brief evidence.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
+                        if REMOTE_MODE:
+                            from src.inference.remote_client import answer_resume_question
+                            answer, passages = answer_resume_question(question, resume_text)
+                        else:
+                            from langchain_core.documents import Document
+                            from langchain_community.vectorstores import FAISS
+                            from src.rag.embeddings import get_embeddings
+                            from src.rag.text_splitter import split_documents
+                            docs = split_documents([Document(page_content=resume_text, metadata={"source": st.session_state.get("resume_name", "resume")})])
+                            store = FAISS.from_documents(docs, get_embeddings())
+                            passages = store.similarity_search(question, k=4)
+                            context = "\n\n".join(item.page_content for item in passages)
+                            model, tokenizer = model_bundle()
+                            answer = generate(f"Answer only from this retrieved resume evidence. If absent, say not found. Cite brief evidence.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
                     st.markdown("**Answer**")
                     st.write(answer)
                     with st.expander("Retrieved evidence"):
                         for i, passage in enumerate(passages, 1):
                             st.markdown(f"**Passage {i}**")
-                            st.write(passage.page_content)
+                            st.write(getattr(passage, "page_content", passage))
 
 elif page == "Job compatibility":
     st.markdown('''<div class="match-hero"><div class="eyebrow">JOB COMPATIBILITY · ROLE MATCH LAB</div><h1>Make the overlap concrete.</h1><p>Compare skills in a job brief with evidence from your resume. Review matches and gaps before deciding what to highlight or learn.</p></div>''', unsafe_allow_html=True)
@@ -586,7 +602,7 @@ elif page == "Job compatibility":
                 st.markdown(st.session_state["compatibility_summary"])
 
 else:
-    title_block("ABOUT THIS MODEL", "Built for learning. Grounded in evidence.", "A local QLoRA fine-tune with an optional, separate retrieval path. No cloud model API is used.")
+    title_block("ABOUT THIS MODEL", "Built for learning. Grounded in evidence.", "A local QLoRA fine-tune served from your laptop. The page runs in the cloud and reaches it through an encrypted tunnel; no third-party model API is used.")
     st.markdown("### Model status")
     v2_summary = hard_summary(hard_results)
     v3_comparison = adapter_comparison.get("comparison", {})

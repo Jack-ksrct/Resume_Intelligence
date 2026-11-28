@@ -10,15 +10,16 @@ Browser → Hugging Face Space
           └─ jack-p-0607/resume_intelligence_llm
 ```
 
-The uploaded Hugging Face model is a **standalone merged model**, so it does not need a separate LoRA adapter at runtime.
+The Hugging Face model repo currently contains **source code only**. Before the Space can answer anything, you must either upload merged weights to that repo, or switch the loader to adapter mode with the base model plus `qlora_adapter_v2`.
 
 ## 1. Create the Space
 
 1. Go to <https://huggingface.co/new-space>.
-2. Name it, for example, `resume-intelligence`.
-3. Select **Streamlit** as the SDK.
-4. Select a **GPU** hardware tier. A free CPU Space is not suitable for Qwen2.5 4-bit inference.
-5. Connect the GitHub repository or upload the project files.
+2. Owner: `jack-p-0607`.
+3. Name it, for example, `resume-intelligence`.
+4. Select **Streamlit** as the SDK if it is offered.
+5. Select a **GPU** hardware tier. A free CPU Space is not suitable for Qwen2.5 4-bit inference.
+6. Connect the GitHub repository or upload the project files.
 
 If Hugging Face asks for the app file, use:
 
@@ -43,6 +44,10 @@ pinned: false
 
 # Resume Intelligence
 ```
+
+### Current account limitation
+
+An API check with the provided token showed that this account was **not offered the Streamlit SDK**, and creating a Docker/Gradio Space returned `402 Payment Required`. That means a hosted Space currently requires Hugging Face PRO/billing. Until then, use the local app or a tunnel for the semester demo.
 
 ## 2. Add Space Secrets
 

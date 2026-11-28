@@ -74,7 +74,7 @@ html,body,[class*="css"]{font-family:'DM Sans',system-ui,sans-serif}
 h1,h2,h3{font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em;color:#13213d}
 .brand{display:flex;align-items:center;gap:12px;padding:7px 4px 22px}
 .brand-logo{padding:2px 4px 20px}
-.brand-logo img{display:block;width:260px;max-width:100%;height:auto}
+.brand-logo img{display:block;width:260px;max-width:100%;height:auto;mix-blend-mode:multiply}
 .brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#647cff,#8b5cf6);display:grid;place-items:center;font-size:21px;font-weight:800;box-shadow:0 8px 22px #536dfe66}
 .brand-name{font:800 17px Manrope,sans-serif;line-height:1.15}.brand-sub{font-size:11px;color:#9baad0;margin-top:4px;letter-spacing:.08em;text-transform:uppercase}
 .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#6275f5;margin:0 0 9px}

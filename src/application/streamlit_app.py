@@ -470,7 +470,7 @@ if page == "Overview":
     st.caption("Want the model details and test results? Open “About the model” in the sidebar.")
 
 elif page == "Resume studio":
-    title_block("RESUME STUDIO · PROFILE TOOLS", "Unpack your experience.", "Build a grounded profile, map your skills and ask questions about the details in your resume.")
+    title_block("RESUME STUDIO · PROFILE TOOLS", "Unpack your experience.", "Build a grounded profile, map your skills and ask questions about the details in your resume.", pill="CLOUD UI · LAPTOP MODEL" if REMOTE_MODE else "LOCAL MODEL READY")
     resume_text = resume_upload_panel()
     if not resume_text:
         st.info("Upload a PDF or DOCX resume above to get started.")

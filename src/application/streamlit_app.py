@@ -3,8 +3,15 @@ import base64
 import json
 import html
 import os
+import sys
 import tempfile
 from pathlib import Path
+
+# Streamlit Cloud executes the script with src/application on sys.path, not the
+# project root. Add the root so `src.*` imports resolve the same way as locally.
+ROOT_PATH = Path(__file__).resolve().parents[2]
+if str(ROOT_PATH) not in sys.path:
+    sys.path.insert(0, str(ROOT_PATH))
 
 import streamlit as st
 

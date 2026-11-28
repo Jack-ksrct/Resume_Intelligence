@@ -6,6 +6,11 @@ The Streamlit page runs on Streamlit Community Cloud. It sends generation reques
 small FastAPI service on your laptop, exposed over an encrypted Cloudflare quick tunnel.
 No model weights are uploaded anywhere, and no third-party model API is used.
 
+**Live app:** <https://resume-intelligence-llm.streamlit.app/> — deployed from the public
+`Jack-ksrct/Resume_Intelligence` repo, branch `main`, main file
+`src/application/streamlit_app.py`. Streamlit Community Cloud can only see public repos;
+no tokens, model weights or datasets are committed to this repo.
+
 ```text
 Browser → Streamlit Cloud (UI only)
               │  HTTPS + bearer token
@@ -50,6 +55,8 @@ MODEL_API_TOKEN = "<value from .env>"
 ```
 
 4. Deploy. The root `requirements.txt` installs only the light cloud UI stack.
+5. The app entrypoint adds the project root to `sys.path`; Streamlit Cloud otherwise runs
+   the script with only `src/application` on the path, which breaks `from src...` imports.
 
 ### 4. Verify
 
@@ -69,6 +76,10 @@ MODEL_API_TOKEN = "<value from .env>"
   readiness and the active adapter name.
 - The laptop must stay awake with both `model_server.py` and the tunnel running. If either
   stops, the cloud UI shows a clear connection error.
+- If the quick tunnel restarts, its URL changes. Update the `MODEL_API_URL` secret in
+  Streamlit Cloud (Advanced settings → Secrets) and the app redeploys automatically.
+- Verified live: resume upload and all five guarded profile sections render, and
+  **Ask your resume** returns an answer with retrieved evidence through the tunnel.
 - With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
   unchanged.
 

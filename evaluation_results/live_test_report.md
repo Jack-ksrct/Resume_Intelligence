@@ -65,6 +65,8 @@ The deployed Cloud app was reviewed with a real uploaded resume. Four quality bu
 
 Seven regression checks cover these findings in `tests/test_quality_fixes.py` (`python -m unittest discover -s tests`). After the fixes, the hand-authored hard suite is still **25/25 guarded** (raw 2/25) and the fresh 10-case suite is still **10/10 guarded** for both v2 and v2-hard (raw 1/10 for each). No adapter, comparison prompt, resume window or evaluation split was changed.
 
+A subsequent full error-path pass added 34 checks, found five more defects (empty-resume 500, filler-word question matching, education block/placeholder parsing, injected answers, malformed-base64 500) and verified the redeployed app. See `evaluation_results/error_testing_report.md`.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

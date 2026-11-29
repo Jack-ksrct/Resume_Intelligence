@@ -93,9 +93,9 @@ MODEL_API_TOKEN = "<value from .env>"
   "below 90%" suggestion panel.
 - Error-path regressions in `tests/test_error_paths.py` cover malformed JSON and schema
   values, prompt injection, authorization, loopback Host/Origin checks, network failures,
-  prompt truncation, empty uploads and empty job briefs. An empty resume or question now
-  returns "Not found" instead of a server error, and instruction-like lines are never
-  quoted as answers.
+  prompt truncation, empty uploads, malformed base64 and empty job briefs. An empty resume
+  or question now returns "Not found" instead of a server error, malformed upload data is a
+  400, and instruction-like lines are never quoted as answers.
 - Deterministic regressions: `python -m unittest discover -s tests`.
 - With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
   unchanged.

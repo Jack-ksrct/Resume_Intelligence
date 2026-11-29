@@ -3,6 +3,7 @@
 Uses Python's standard library HTTP server; the model and uploaded documents stay local.
 """
 import base64
+import binascii
 import json
 import logging
 import mimetypes
@@ -105,7 +106,10 @@ class Handler(BaseHTTPRequestHandler):
             suffix = Path(name).suffix.lower()
             if suffix not in (".pdf", ".docx"):
                 return self.reply(400, {"error": "Upload a PDF or DOCX file."})
-            data = base64.b64decode(payload.get("data", ""), validate=True)
+            try:
+                data = base64.b64decode(payload.get("data", ""), validate=True)
+            except (binascii.Error, TypeError, ValueError):
+                return self.reply(400, {"error": "Upload data is not valid base64."})
             if not data or len(data) > MAX_UPLOAD:
                 return self.reply(413, {"error": "Upload is empty or exceeds the 15 MB limit."})
             action = payload.get("action", "analyze")

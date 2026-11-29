@@ -11,7 +11,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 
 from model_server import AnswerRequest, answer_question, authorize
-from src.application.web_app import ALLOWED_HOSTS, Handler
+from src.application.web_app import ALLOWED_HOSTS, CSRF_TOKEN, Handler
 from src.inference import finetuned_inference as fi
 from src.inference.evidence_guard import (
     guard_prediction, is_instruction_text, recover_json_object, split_sections,
@@ -248,6 +248,32 @@ class AuthAndHostTests(unittest.TestCase):
         bad_origin = FakeHandler({"Host": "127.0.0.1:8765", "Origin": "https://evil.example"})
         self.assertTrue(Handler._reject_bad_context(bad_origin))
         self.assertEqual(bad_origin.status, 403)
+
+    def test_loopback_handler_rejects_malformed_base64(self):
+        class FakePostHandler(Handler):
+            def __init__(self, body):
+                self.path = "/api/analyze"
+                self.headers = {
+                    "Host": "localhost:8765",
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": CSRF_TOKEN,
+                    "Content-Length": str(len(body)),
+                }
+                self.rfile = io.BytesIO(body)
+                self.status = None
+                self.payload = None
+
+            def reply(self, status, payload):
+                self.status = status
+                self.payload = payload
+
+        body = json.dumps({
+            "name": "resume.docx", "data": "not-base64!", "action": "skills",
+        }).encode()
+        handler = FakePostHandler(body)
+        handler.do_POST()
+        self.assertEqual(handler.status, 400)
+        self.assertIn("base64", handler.payload["error"])
 
 
 class DocumentAndScoringTests(unittest.TestCase):

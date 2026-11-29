@@ -77,9 +77,12 @@ MODEL_API_TOKEN = "<value from .env>"
 - The laptop must stay awake with both `model_server.py` and the tunnel running. If either
   stops, the cloud UI shows a clear connection error.
 - If the quick tunnel restarts, its URL changes. Update the `MODEL_API_URL` secret in
-  Streamlit Cloud (Advanced settings → Secrets) and the app redeploys automatically.
+  Streamlit Cloud (Manage app → ⋯ → Settings → Secrets) and the app redeploys automatically.
+  A stale URL makes the cloud app raise a DNS error; the UI now shows a clear
+  "laptop model service is unreachable" message instead of crashing the whole page.
 - Verified live: resume upload and all five guarded profile sections render, and
   **Ask your resume** returns an answer with retrieved evidence through the tunnel.
+- Current tunnel URL (2026-11-29 restart): `https://adequate-usr-root-pas.trycloudflare.com`.
 - With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
   unchanged.
 

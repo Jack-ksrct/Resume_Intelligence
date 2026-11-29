@@ -82,7 +82,7 @@ MODEL_API_TOKEN = "<value from .env>"
   "laptop model service is unreachable" message instead of crashing the whole page.
 - Verified live: resume upload and all five guarded profile sections render, and
   **Ask your resume** returns an answer with retrieved evidence through the tunnel.
-- Current tunnel URL (2026-11-29 restart): `https://adequate-usr-root-pas.trycloudflare.com`.
+- Current tunnel URL (2026-11-29 error-testing restart): `https://matching-turbo-til-apparently.trycloudflare.com`.
 - The skill guard rejects education/institution rows, glued PDF text and contact details,
   and treats `Languages: Python, C, Java` as technical skills rather than spoken languages.
   Real spoken languages (with or without proficiency) are preserved.
@@ -91,6 +91,11 @@ MODEL_API_TOKEN = "<value from .env>"
   instead of showing "Not found".
 - Job compatibility with no detectable job skills shows a clear notice instead of an empty
   "below 90%" suggestion panel.
+- Error-path regressions in `tests/test_error_paths.py` cover malformed JSON and schema
+  values, prompt injection, authorization, loopback Host/Origin checks, network failures,
+  prompt truncation, empty uploads and empty job briefs. An empty resume or question now
+  returns "Not found" instead of a server error, and instruction-like lines are never
+  quoted as answers.
 - Deterministic regressions: `python -m unittest discover -s tests`.
 - With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
   unchanged.

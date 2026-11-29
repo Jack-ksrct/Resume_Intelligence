@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from src.inference.finetuned_inference import active_adapter_dir, generate, load_finetuned
-from src.rag.answer_guard import guard_answer
+from src.rag.answer_guard import NOT_FOUND_MESSAGE, guard_answer
 
 load_dotenv()
 
@@ -86,8 +86,13 @@ def answer_question(request: AnswerRequest):
     from src.rag.embeddings import get_embeddings
     from src.rag.text_splitter import split_documents
 
+    resume_text = request.resume_text.strip()
+    if not resume_text:
+        # FAISS cannot embed an empty document; an empty upload is not a server
+        # error and must never produce an answer.
+        return {"answer": NOT_FOUND_MESSAGE, "passages": []}
     documents = split_documents(
-        [Document(page_content=request.resume_text, metadata={"source": "uploaded resume"})]
+        [Document(page_content=resume_text, metadata={"source": "uploaded resume"})]
     )
     store = FAISS.from_documents(documents, get_embeddings())
     passages = store.similarity_search(request.question, k=4)

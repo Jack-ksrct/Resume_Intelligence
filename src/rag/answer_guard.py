@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from ..inference.evidence_guard import is_instruction_text
+
 REFUSAL_RE = re.compile(
     r"^(?:not\s+found|not\s+mentioned|not\s+(?:present|available|included|stated)"
     r"|no\s+(?:answer|information|evidence|matching\s+(?:answer|information))"
@@ -18,11 +20,13 @@ REFUSAL_RE = re.compile(
 )
 STOPWORDS = {
     "a", "an", "and", "any", "are", "about", "all", "as", "at", "be", "been",
-    "can", "could", "did", "do", "does", "for", "find", "from", "has", "have",
-    "how", "in", "is", "it", "list", "mention", "mentioned", "of", "on", "or",
-    "our", "resume", "say", "says", "show", "tell", "that", "the", "their",
-    "this", "to", "was", "were", "what", "when", "where", "which", "who",
-    "with", "your", "you",
+    "candidate", "candidates", "can", "could", "describe", "described", "did",
+    "do", "does", "for", "find",
+    "found", "from", "given", "has", "have", "how", "in", "include", "included",
+    "includes", "is", "it", "list", "listed", "mention", "mentioned", "of", "on",
+    "or", "our", "provide", "provides", "resume", "say", "says", "shown", "show",
+    "state", "stated", "states", "tell", "that", "the", "their", "this", "to",
+    "was", "were", "what", "when", "where", "which", "who", "with", "your", "you",
 }
 # Generic section words are used only when the question has no specific term;
 # otherwise "which projects mention Java?" would match every project line.
@@ -55,7 +59,7 @@ def extractive_answer(question, passages, max_sentences=3):
     for passage in passages or []:
         for sentence in SENTENCE_RE.split(str(passage or "")):
             sentence = sentence.strip()
-            if not sentence:
+            if not sentence or is_instruction_text(sentence):
                 continue
             folded = sentence.casefold()
             hits = sum(
@@ -83,8 +87,19 @@ def extractive_answer(question, passages, max_sentences=3):
 
 
 def guard_answer(answer, question, passages):
-    """Replace a model refusal with matching resume evidence when available."""
+    """Return an evidence-bounded answer; never surface injected instructions."""
     text = str(answer or "").strip()
+    # A resume may contain prompt-injection text. It is never a fact, whether it
+    # came from the model echoing the passage or from the extractive fallback.
+    kept = [
+        part.strip() for part in SENTENCE_RE.split(text)
+        if part.strip() and not is_instruction_text(part)
+    ]
+    text = " ".join(kept)
+    if is_instruction_text(question):
+        # Never trust a generated answer to an injected question; quote only
+        # non-instruction resume evidence, or refuse.
+        return extractive_answer(question, passages) or NOT_FOUND_MESSAGE
     if not text or REFUSAL_RE.match(text):
         return extractive_answer(question, passages) or NOT_FOUND_MESSAGE
     return text

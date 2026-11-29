@@ -347,6 +347,20 @@ def parse_education(resume, sections):
     text = "\n".join(lines)
     if not text or "no education section" in text.casefold():
         return []
+
+    def label_text(line):
+        # Bullets and list numbers must not hide a field label.
+        return re.sub(r"^[\s\-\*\u2022\d.)]+", "", normalize_text(line)).casefold()
+
+    def is_institution_label(line):
+        return label_text(line).startswith("institution:")
+
+    def is_other_label(line):
+        return bool(re.match(
+            r"^(?:degree|field|location|start|end|graduation|gpa|honors)\s*:",
+            label_text(line),
+        ))
+
     rows = []
     block = []
     for line in lines + [""]:
@@ -362,16 +376,19 @@ def parse_education(resume, sections):
             or bool(re.match(r"^\d+\)\s+", stripped))
             or comma_inline
         )
-        is_label_start = stripped.casefold().startswith("institution:")
+        is_label_start = is_institution_label(line)
         if (is_inline or is_label_start) and block:
-            rows.append(_parse_education_labels(block) if block[0].casefold().startswith("institution:") else _parse_education_inline(block[0]))
+            rows.append(_parse_education_labels(block) if is_institution_label(block[0]) else _parse_education_inline(block[0]))
             block = []
         if is_inline:
             rows.append(_parse_education_inline(stripped))
-        elif is_label_start or block:
+        elif is_label_start or block or (stripped and not is_other_label(line)):
+            # A plain "University Name" line must start a block; requiring an
+            # existing block silently dropped education sections without dates.
+            # Stray "Degree:" lines must never become an institution.
             block.append(line)
     if block:
-        rows.append(_parse_education_labels(block) if block[0].casefold().startswith("institution:") else _parse_education_inline(block[0]))
+        rows.append(_parse_education_labels(block) if is_institution_label(block[0]) else _parse_education_inline(block[0]))
     return [row for row in rows if row and _supported(row["institution"], text)]
 
 

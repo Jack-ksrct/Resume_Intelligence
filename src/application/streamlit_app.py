@@ -193,6 +193,17 @@ def read_json(path):
         return {}
 
 
+def model_error_message(exc):
+    detail = str(exc).strip() or exc.__class__.__name__
+    if REMOTE_MODE:
+        return (
+            "The laptop model service is unreachable. Restart `model_server.py` and the "
+            "Cloudflare tunnel, then update the `MODEL_API_URL` secret if the tunnel URL changed. "
+            f"Details: {detail}"
+        )
+    return f"Could not run the local model: {detail}"
+
+
 def extract_uploaded_text(upload):
     suffix = Path(upload.name).suffix.lower()
     if suffix not in (".pdf", ".docx"):
@@ -486,20 +497,25 @@ elif page == "Resume studio":
         tab_profile, tab_skills, tab_qa = st.tabs(["✦  Profile analysis", "⌕  Skill map", "↗  Ask your resume"])
         with tab_profile:
             st.markdown('<div class="section-title">A grounded profile</div><div class="section-copy">The model uses only information present in the uploaded document.</div>', unsafe_allow_html=True)
+            profile, failed_sections = {}, []
             if st.button("Analyze my resume", type="primary", key="profile"):
                 with st.spinner("Analyzing each resume section…"):
-                    model, tokenizer = model_bundle()
                     progress = st.progress(0, text="Preparing focused extraction…")
-                    profile, failed_sections = analyze_resume(
-                        resume_text,
-                        model,
-                        tokenizer,
-                        progress=lambda current, total, task: progress.progress(
-                            current / total, text=f"Extracting {humanize_key(task).lower()}…"
-                        ),
-                        max_seconds=120,
-                    )
-                    progress.empty()
+                    try:
+                        model, tokenizer = model_bundle()
+                        profile, failed_sections = analyze_resume(
+                            resume_text,
+                            model,
+                            tokenizer,
+                            progress=lambda current, total, task: progress.progress(
+                                current / total, text=f"Extracting {humanize_key(task).lower()}…"
+                            ),
+                            max_seconds=120,
+                        )
+                    except Exception as exc:
+                        st.error(model_error_message(exc))
+                    finally:
+                        progress.empty()
                 if profile:
                     render_profile(profile)
                 else:
@@ -522,26 +538,32 @@ elif page == "Resume studio":
                     st.warning("Enter a question first.")
                 else:
                     with st.spinner("Searching resume passages and generating an answer…"):
-                        if REMOTE_MODE:
-                            from src.inference.remote_client import answer_resume_question
-                            answer, passages = answer_resume_question(question, resume_text)
-                        else:
-                            from langchain_core.documents import Document
-                            from langchain_community.vectorstores import FAISS
-                            from src.rag.embeddings import get_embeddings
-                            from src.rag.text_splitter import split_documents
-                            docs = split_documents([Document(page_content=resume_text, metadata={"source": st.session_state.get("resume_name", "resume")})])
-                            store = FAISS.from_documents(docs, get_embeddings())
-                            passages = store.similarity_search(question, k=4)
-                            context = "\n\n".join(item.page_content for item in passages)
-                            model, tokenizer = model_bundle()
-                            answer = generate(f"Answer only from this retrieved resume evidence. If absent, say not found. Cite brief evidence.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
-                    st.markdown("**Answer**")
-                    st.write(answer)
-                    with st.expander("Retrieved evidence"):
-                        for i, passage in enumerate(passages, 1):
-                            st.markdown(f"**Passage {i}**")
-                            st.write(getattr(passage, "page_content", passage))
+                        try:
+                            if REMOTE_MODE:
+                                from src.inference.remote_client import answer_resume_question
+                                answer, passages = answer_resume_question(question, resume_text)
+                            else:
+                                from langchain_core.documents import Document
+                                from langchain_community.vectorstores import FAISS
+                                from src.rag.embeddings import get_embeddings
+                                from src.rag.text_splitter import split_documents
+                                docs = split_documents([Document(page_content=resume_text, metadata={"source": st.session_state.get("resume_name", "resume")})])
+                                store = FAISS.from_documents(docs, get_embeddings())
+                                passages = store.similarity_search(question, k=4)
+                                context = "\n\n".join(item.page_content for item in passages)
+                                model, tokenizer = model_bundle()
+                                answer = generate(f"Answer only from this retrieved resume evidence. If absent, say not found. Cite brief evidence.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
+                        except Exception as exc:
+                            st.error(model_error_message(exc))
+                            answer, passages = "", []
+                    if answer:
+                        st.markdown("**Answer**")
+                        st.write(answer)
+                    if passages:
+                        with st.expander("Retrieved evidence"):
+                            for i, passage in enumerate(passages, 1):
+                                st.markdown(f"**Passage {i}**")
+                                st.write(getattr(passage, "page_content", passage))
 
 elif page == "Job compatibility":
     st.markdown('''<div class="match-hero"><div class="eyebrow">JOB COMPATIBILITY · ROLE MATCH LAB</div><h1>Make the overlap concrete.</h1><p>Compare skills in a job brief with evidence from your resume. Review matches and gaps before deciding what to highlight or learn.</p></div>''', unsafe_allow_html=True)
@@ -602,9 +624,12 @@ elif page == "Job compatibility":
         with st.expander("Generate an evidence summary"):
             if st.button("Explain the comparison", key="explain"):
                 with st.spinner("Generating a short evidence summary…"):
-                    model, tokenizer = model_bundle()
-                    prompt = "Using only resume and job description evidence, summarize matched and missing skills and identify relevant experience or projects. Do not invent facts or calculate a score.\nRESUME:\n" + resume_text + "\nJOB DESCRIPTION:\n" + description
-                    st.session_state.compatibility_summary = generate(prompt, model, tokenizer, max_new_tokens=256, max_seconds=90)
+                    try:
+                        model, tokenizer = model_bundle()
+                        prompt = "Using only resume and job description evidence, summarize matched and missing skills and identify relevant experience or projects. Do not invent facts or calculate a score.\nRESUME:\n" + resume_text + "\nJOB DESCRIPTION:\n" + description
+                        st.session_state.compatibility_summary = generate(prompt, model, tokenizer, max_new_tokens=256, max_seconds=90)
+                    except Exception as exc:
+                        st.error(model_error_message(exc))
             if st.session_state.get("compatibility_summary"):
                 st.markdown(st.session_state["compatibility_summary"])
 

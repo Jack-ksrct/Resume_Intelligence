@@ -36,6 +36,17 @@ HF source data -> raw snapshots -> conservative preprocessing -> final chat JSON
 Resume PDF/DOCX -> document text -> (optional FAISS retrieval) -> Qwen + adapter -> CLI answer
 ```
 
+### Repository layout
+
+The root keeps only the files needed to launch or configure the app. Supporting material is grouped by purpose:
+
+- `src/`, `model_server.py`: application, inference, RAG, preprocessing and the laptop API.
+- `config/`, `tests/`: training configurations and automated checks.
+- `datasets/`, `models/`: local data and weights, ignored by Git except the active-adapter pointer.
+- `evaluation_results/`, `logs/`: held-out metrics, reports and runtime evidence.
+- `assets/`, `logo.png`: dashboard assets.
+- `scratch/`: ignored local diagnostic scripts. Nothing in this folder is required to run the app.
+
 ### Model concepts
 
 - **Pretrained model:** the original Qwen2.5-1.5B-Instruct weights in `models/base/`.

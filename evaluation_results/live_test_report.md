@@ -63,7 +63,7 @@ The deployed Cloud app was reviewed with a real uploaded resume. Four quality bu
 | “Not found” despite matching retrieved evidence | The raw 1.5B adapter refused although the passage contained the term | `src/rag/answer_guard.py` quotes the matching resume sentences when the model refuses |
 | “Below 90%” header with no suggestions | An empty job-skill set produced an empty suggestion panel | `job_matcher.py` reports a clear notice; the UI recomputes suggestions instead of trusting a stale cached result |
 
-Seven regression checks cover these findings in `tests/test_quality_fixes.py` (`python -m unittest discover -s tests`).
+Seven regression checks cover these findings in `tests/test_quality_fixes.py` (`python -m unittest discover -s tests`). After the fixes, the hand-authored hard suite is still **25/25 guarded** (raw 2/25) and the fresh 10-case suite is still **10/10 guarded** for both v2 and v2-hard (raw 1/10 for each). No adapter, comparison prompt, resume window or evaluation split was changed.
 
 ## Remaining limitation
 

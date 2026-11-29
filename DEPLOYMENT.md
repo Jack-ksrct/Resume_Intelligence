@@ -83,6 +83,15 @@ MODEL_API_TOKEN = "<value from .env>"
 - Verified live: resume upload and all five guarded profile sections render, and
   **Ask your resume** returns an answer with retrieved evidence through the tunnel.
 - Current tunnel URL (2026-11-29 restart): `https://adequate-usr-root-pas.trycloudflare.com`.
+- The skill guard rejects education/institution rows, glued PDF text and contact details,
+  and treats `Languages: Python, C, Java` as technical skills rather than spoken languages.
+  Real spoken languages (with or without proficiency) are preserved.
+- Retrieval answers are checked against the retrieved sentences: if the model refuses while
+  the passages contain the question's terms, the UI quotes those exact resume sentences
+  instead of showing "Not found".
+- Job compatibility with no detectable job skills shows a clear notice instead of an empty
+  "below 90%" suggestion panel.
+- Deterministic regressions: `python -m unittest discover -s tests`.
 - With `MODEL_API_URL` unset, running Streamlit locally uses the original local model path
   unchanged.
 

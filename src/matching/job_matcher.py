@@ -46,17 +46,32 @@ def _skill_area(skill):
 
 
 def build_improvement_suggestions(score, threshold=IMPROVEMENT_THRESHOLD, max_items=MAX_SUGGESTIONS):
-    """Build grounded next steps only when overlap is below the threshold.
+    """Build grounded next steps only when the role brief has detectable gaps.
 
     Suggestions use only skills detected by the lexical matcher. They never
     claim that the candidate has a missing skill, and they do not alter the
-    score.
+    score. An empty job skill set is not a gap, so it gets a clear notice
+    instead of an empty "below threshold" suggestion panel.
     """
     percentage = float(score.get("percentage") or 0)
+    denominator = int(score.get("denominator") or 0)
     missing = [str(item).strip() for item in score.get("missing", []) if str(item).strip()]
     matched = [str(item).strip() for item in score.get("matched", []) if str(item).strip()]
+    if denominator == 0:
+        return {
+            "triggered": False, "threshold": threshold, "percentage": percentage,
+            "items": [],
+            "notice": (
+                "No recognizable skill terms were found in the role brief. Add skills "
+                "such as Python, SQL, Docker or communication to see grounded gaps; "
+                "no suggestion can be made from an empty set."
+            ),
+        }
     if percentage >= threshold:
-        return {"triggered": False, "threshold": threshold, "percentage": percentage, "items": []}
+        return {
+            "triggered": False, "threshold": threshold, "percentage": percentage,
+            "items": [], "notice": None,
+        }
 
     items = []
     if matched:
@@ -85,6 +100,7 @@ def build_improvement_suggestions(score, threshold=IMPROVEMENT_THRESHOLD, max_it
         "percentage": percentage,
         "basis": "missing skills detected in the job brief",
         "items": items,
+        "notice": None,
     }
 
 

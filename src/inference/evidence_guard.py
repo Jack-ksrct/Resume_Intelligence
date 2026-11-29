@@ -13,6 +13,11 @@ import re
 from collections import OrderedDict
 
 from ..preprocessing.label_cleaner import clean_target
+from ..preprocessing.skill_validation import (
+    is_plausible_skill,
+    is_programming_language,
+    is_spoken_language_entry,
+)
 from ..prompting.extraction_tasks import TASK_PROMPTS
 
 HEADINGS = (
@@ -193,9 +198,13 @@ def parse_skills(resume, sections):
         if not match:
             include = re.match(r"^Technical skills include\s+(.+)$", stripped, re.IGNORECASE)
             if include:
-                skills["technical"].extend(split_values(include.group(1)))
+                skills["technical"].extend(
+                    item for item in split_values(include.group(1)) if is_plausible_skill(item)
+                )
             elif "," in stripped:
-                skills["technical"].extend(split_values(stripped))
+                skills["technical"].extend(
+                    item for item in split_values(stripped) if is_plausible_skill(item)
+                )
             continue
         key_text = normalize_text(match.group(1)).casefold()
         key_text = re.sub(r"\s+include$", "", key_text)
@@ -206,10 +215,19 @@ def parse_skills(resume, sections):
         if key == "spoken_languages":
             for item in re.split(r",\s*|;\s*", value):
                 entry = _language_entry(item)
-                if entry:
+                if not entry:
+                    continue
+                if is_programming_language(entry["language"]):
+                    # "Languages: Python, C, Java" in a technical resume names
+                    # programming languages, not languages the person speaks.
+                    if is_plausible_skill(entry["language"]):
+                        skills["technical"].append(entry["language"])
+                elif is_spoken_language_entry(entry):
                     skills[key].append(entry)
         else:
-            skills[key].extend(split_values(value))
+            skills[key].extend(
+                item for item in split_values(value) if is_plausible_skill(item)
+            )
     return skills
 
 
@@ -632,13 +650,13 @@ def _filter_model_payload(task, payload, resume, sections):
         }
         for key in ("technical", "soft", "tools_and_software", "domain"):
             for value in payload.get(key) or []:
-                if _supported(value, section_text):
+                if is_plausible_skill(value) and _supported(value, section_text):
                     result[key].append(value)
         for item in payload.get("spoken_languages") or []:
             if isinstance(item, dict):
                 language = item.get("language")
                 proficiency = item.get("proficiency") if _supported(item.get("proficiency"), section_text) else None
-                if _supported(language, section_text):
+                if is_spoken_language_entry(language, proficiency) and _supported(language, section_text):
                     result["spoken_languages"].append({"language": language, "proficiency": proficiency})
         return result
     if task in ("education", "work_experience", "projects", "certifications"):

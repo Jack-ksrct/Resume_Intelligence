@@ -52,6 +52,19 @@ Job compatibility now adds a **grounded next steps** block only when overlap is 
 - `compileall -q src`: passed.
 - `models/active_adapter.json`: still `models/qlora_adapter_v2`.
 
+## 2026-11-29 live-cloud review: four more fixes
+
+The deployed Cloud app was reviewed with a real uploaded resume. Four quality bugs were found and fixed in deterministic post-processing; the adapter, comparison prompts, evaluation split and active-adapter pointer were not changed.
+
+| Finding | Cause | Fix |
+|---|---|---|
+| Schooling appeared in technical skills | The evidence filter accepted a whole concatenated PDF line because it was literally present in the resume text | `src/preprocessing/skill_validation.py` rejects institution names, glued text, dates and contact strings |
+| Python, C and Java appeared as spoken languages | A generic `Languages:` heading was mapped to the spoken-language field | Programming-language names are routed to technical skills; only real spoken languages survive |
+| “Not found” despite matching retrieved evidence | The raw 1.5B adapter refused although the passage contained the term | `src/rag/answer_guard.py` quotes the matching resume sentences when the model refuses |
+| “Below 90%” header with no suggestions | An empty job-skill set produced an empty suggestion panel | `job_matcher.py` reports a clear notice; the UI recomputes suggestions instead of trusting a stale cached result |
+
+Seven regression checks cover these findings in `tests/test_quality_fixes.py` (`python -m unittest discover -s tests`).
+
 ## Remaining limitation
 
-A direct **Ask your resume** question (“What certification is listed?”) returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. This is a known raw-adapter quality limitation, not a guard violation, and the deployment decision is unchanged.
+A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

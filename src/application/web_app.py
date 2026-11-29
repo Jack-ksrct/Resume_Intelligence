@@ -17,6 +17,7 @@ from .main import read_resume
 from ..matching.skill_matcher import extract_skills
 from ..inference.finetuned_inference import load_finetuned, generate
 from ..inference.profile_analysis import analyze_resume
+from ..rag.answer_guard import guard_answer
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -133,6 +134,7 @@ class Handler(BaseHTTPRequestHandler):
                         max_new_tokens=512,
                         max_seconds=_ASK_TIMEOUT_SECONDS,
                     )
+                    answer = guard_answer(answer, question, [text])
                 else:
                     profile, parse_errors = analyze_resume(
                         text,

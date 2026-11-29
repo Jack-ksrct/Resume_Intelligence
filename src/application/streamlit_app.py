@@ -552,7 +552,10 @@ elif page == "Resume studio":
                                 passages = store.similarity_search(question, k=4)
                                 context = "\n\n".join(item.page_content for item in passages)
                                 model, tokenizer = model_bundle()
-                                answer = generate(f"Answer only from this retrieved resume evidence. If absent, say not found. Cite brief evidence.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
+                                answer = generate(f"Answer only from this retrieved resume evidence. Quote the exact resume sentence(s) that support the answer. If the fact is absent, reply exactly 'Not found'.\nQUESTION: {question}\nRETRIEVED RESUME TEXT:\n{context}", model, tokenizer, max_new_tokens=256, max_seconds=90)
+                            from src.rag.answer_guard import guard_answer
+                            passage_texts = [getattr(item, "page_content", str(item)) for item in passages]
+                            answer = guard_answer(answer, question, passage_texts)
                         except Exception as exc:
                             st.error(model_error_message(exc))
                             answer, passages = "", []
@@ -612,15 +615,19 @@ elif page == "Job compatibility":
             st.markdown('<div class="match-pane"><div class="eyebrow">POTENTIAL GAPS</div><div class="section-title">Skills not found</div></div>', unsafe_allow_html=True)
             if result["missing"]:
                 st.warning(" · ".join(result["missing"]))
-            else:
+            elif result.get("denominator"):
                 st.success("No missing skills from the detected set.")
+            else:
+                st.info("No skill terms detected in the role brief.")
         st.caption("A skill missing from the resume may still be one you have. This is a candidate-support tool, not a hiring recommendation.")
-        improvement = result.get("improvement") or build_improvement_suggestions(result)
-        if improvement.get("triggered"):
+        improvement = build_improvement_suggestions(result)
+        if improvement.get("triggered") and improvement.get("items"):
             st.markdown('<div class="match-pane improvement-pane"><div class="eyebrow">BELOW 90% · GROUNDED NEXT STEPS</div><div class="section-title">Improvement suggestions</div></div>', unsafe_allow_html=True)
             st.caption("Built only from detected gaps; no experience or qualifications are added.")
-            for suggestion in improvement.get("items", []):
+            for suggestion in improvement["items"]:
                 st.markdown(f"- {html.escape(suggestion)}")
+        elif improvement.get("notice"):
+            st.info(improvement["notice"])
         with st.expander("Generate an evidence summary"):
             if st.button("Explain the comparison", key="explain"):
                 with st.spinner("Generating a short evidence summary…"):

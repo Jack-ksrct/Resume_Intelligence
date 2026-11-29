@@ -4,6 +4,7 @@ import os
 import urllib.error
 import urllib.request
 
+from ..rag.answer_guard import guard_answer
 from .finetuned_inference import remote_base_url
 
 
@@ -47,7 +48,8 @@ def answer_resume_question(question, resume_text, max_new_tokens=256, max_second
     passages = body.get("passages")
     if not isinstance(answer, str) or not isinstance(passages, list):
         raise RuntimeError("Model service returned an unexpected answer response")
-    return answer, [str(item) for item in passages]
+    passage_texts = [str(item) for item in passages]
+    return guard_answer(answer, question, passage_texts), passage_texts
 
 
 def service_health():

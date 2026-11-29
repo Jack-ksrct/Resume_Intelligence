@@ -13,6 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from src.inference.finetuned_inference import active_adapter_dir, generate, load_finetuned
+from src.rag.answer_guard import guard_answer
 
 load_dotenv()
 
@@ -92,8 +93,9 @@ def answer_question(request: AnswerRequest):
     passages = store.similarity_search(request.question, k=4)
     context = "\n\n".join(item.page_content for item in passages)
     prompt = (
-        "Answer only from this retrieved resume evidence. If absent, say not found. "
-        f"Cite brief evidence.\nQUESTION: {request.question}\nRETRIEVED RESUME TEXT:\n{context}"
+        "Answer only from this retrieved resume evidence. Quote the exact resume "
+        "sentence(s) that support the answer. If the fact is absent, reply exactly "
+        f"'Not found'.\nQUESTION: {request.question}\nRETRIEVED RESUME TEXT:\n{context}"
     )
     answer = generate(
         prompt,
@@ -102,7 +104,9 @@ def answer_question(request: AnswerRequest):
         max_new_tokens=request.max_new_tokens,
         max_seconds=request.max_seconds,
     )
-    return {"answer": answer, "passages": [item.page_content for item in passages]}
+    passage_texts = [item.page_content for item in passages]
+    answer = guard_answer(answer, request.question, passage_texts)
+    return {"answer": answer, "passages": passage_texts}
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from collections import OrderedDict
 
 from ..preprocessing.label_cleaner import clean_target
 from ..preprocessing.skill_validation import (
+    PROFICIENCY_RE,
     is_plausible_skill,
     is_programming_language,
     is_spoken_language_entry,
@@ -23,13 +24,18 @@ from ..prompting.extraction_tasks import TASK_PROMPTS
 
 HEADINGS = (
     "PROFILE", "SUMMARY", "SKILLS", "EDUCATION", "WORK EXPERIENCE", "EXPERIENCE",
-    "PROJECTS", "KEY ACHIEVEMENTS", "AWARDS", "CERTIFICATIONS",
+    "PROJECTS", "KEY ACHIEVEMENTS", "AWARDS", "CERTIFICATIONS", "LANGUAGES",
+    "SPOKEN LANGUAGES",
 )
 HEADING_RE = re.compile(
     r"^\s*(" + "|".join(re.escape(h) for h in HEADINGS) + r")\b\s*:?\s*(.*)$",
     re.IGNORECASE,
 )
-DATE_TOKEN = r"\d{1,2}/\d{4}|\d{4}-\d{2}|\d{4}|\d{1,2}"
+MONTH_TOKEN = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t)?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+DATE_TOKEN = rf"(?:{MONTH_TOKEN}\s+)?(?:\d{{1,2}}/\d{{4}}|\d{{4}}-\d{{2}}|\d{{4}}|\d{{1,2}})"
 DATE_RANGE_RE = re.compile(
     rf"({DATE_TOKEN})\s*(?:-|to)\s*({DATE_TOKEN}|Present|Ongoing)",
     re.IGNORECASE,
@@ -130,7 +136,7 @@ def split_sections(text):
     current = None
     for line in str(text or "").splitlines():
         match = HEADING_RE.match(line)
-        if match:
+        if match and (match.group(1).isupper() or not match.group(2).strip()):
             current = match.group(1).upper()
             sections.setdefault(current, [])
             rest = match.group(2).strip()
@@ -197,6 +203,48 @@ def _language_entry(item):
     return {"language": language, "proficiency": proficiency}
 
 
+def _language_block_entries(lines):
+    """Read label/value language blocks such as `English` followed by `Native`."""
+    entries = []
+    pending = None
+    for raw in lines:
+        stripped = normalize_text(raw).lstrip("-• ").strip()
+        if not stripped or is_instruction_text(stripped):
+            continue
+        match = re.match(r"^(.*?)\s*[:\-]\s*(.+)$", stripped)
+        if match and normalize_text(match.group(1)).casefold() in {
+            "language", "languages", "spoken languages"
+        }:
+            if pending:
+                entries.append(pending)
+                pending = None
+            for item in re.split(r",\s*|;\s*", match.group(2)):
+                entry = _language_entry(item)
+                if entry:
+                    entries.append(entry)
+            continue
+        entry = _language_entry(stripped)
+        if not entry:
+            continue
+        if pending is not None and pending["proficiency"] is None and PROFICIENCY_RE.search(stripped):
+            pending["proficiency"] = normalize_text(stripped)
+            entries.append(pending)
+            pending = None
+            continue
+        if entry.get("proficiency"):
+            if pending:
+                entries.append(pending)
+                pending = None
+            entries.append(entry)
+            continue
+        if pending:
+            entries.append(pending)
+        pending = entry
+    if pending:
+        entries.append(pending)
+    return entries
+
+
 def parse_skills(resume, sections):
     skills = {
         "technical": [], "soft": [], "tools_and_software": [],
@@ -204,10 +252,8 @@ def parse_skills(resume, sections):
     }
     lines = _section_lines("skills", sections)
     text = "\n".join(lines)
-    if not text:
-        # Prose elsewhere in the resume is not a skill list. The filtered model
-        # payload supplies evidence when no explicit SKILLS section exists.
-        return skills
+    # Without an explicit SKILLS section, only a separate LANGUAGES block below
+    # can contribute parser evidence; prose elsewhere is deliberately ignored.
     text = re.sub(
         r"\.\s+(?=(?:Tools I use|Soft skills|Domain|Languages)\b)",
         "\n",
@@ -265,6 +311,24 @@ def parse_skills(resume, sections):
             skills[key].extend(
                 item for item in split_values(value) if is_plausible_skill(item)
             )
+    language_lines = list(sections.get("LANGUAGES") or []) + list(
+        sections.get("SPOKEN LANGUAGES") or []
+    )
+    for entry in _language_block_entries(language_lines):
+        language = entry.get("language")
+        if is_programming_language(language):
+            if normalize_label(language) not in {normalize_label(v) for v in skills["technical"]}:
+                skills["technical"].append(language)
+        elif is_spoken_language_entry(entry):
+            signature = (
+                normalize_label(language),
+                normalize_label(entry.get("proficiency")),
+            )
+            if signature not in {
+                (normalize_label(v.get("language")), normalize_label(v.get("proficiency")))
+                for v in skills["spoken_languages"]
+            }:
+                skills["spoken_languages"].append(entry)
     return skills
 
 
@@ -476,23 +540,68 @@ def _work_header(line):
     return row
 
 
+def _work_block_header(lines, index):
+    """Recognize role/company/date blocks used by block-style PDF resumes."""
+    if index + 2 >= len(lines):
+        return None
+    title = normalize_text(lines[index]).strip()
+    company = normalize_text(lines[index + 1]).strip()
+    dates = normalize_text(lines[index + 2]).strip()
+    if not title or not company or not dates:
+        return None
+    if is_instruction_text(title) or is_instruction_text(company):
+        return None
+    if DATE_RANGE_RE.search(title) or DATE_RANGE_RE.search(company):
+        return None
+    if ":" in title or len(title.split()) > 6 or title.rstrip().endswith((".", ",", ";")):
+        return None
+    company_words = company.split()
+    if len(company_words) < 2 or len(company_words) > 8:
+        return None
+    if company.rstrip().endswith(".") and not company.casefold().endswith(
+        ("inc.", "ltd.", "llc.", "corp.", "co.")
+    ):
+        return None
+    range_match = DATE_RANGE_RE.search(dates)
+    if not range_match:
+        return None
+    row = _empty_work()
+    row["job_title"] = title
+    row["company"] = company
+    row["start_date"], row["end_date"] = range_match.group(1), range_match.group(2)
+    location = normalize_text(dates[range_match.end():]).strip(" ,")
+    if location:
+        row["location"] = location
+    return row
+
+
 def parse_work(resume, sections):
     lines = _section_lines("work_experience", sections)
     text = "\n".join(lines)
     if not text or "no employment history" in text.casefold():
         return []
     starts = []
+    skip = set()
     for index, line in enumerate(lines):
-        if _work_header(line):
-            starts.append(index)
+        if index in skip:
+            continue
+        row = _work_header(line)
+        consume = 1
+        if row is None:
+            row = _work_block_header(lines, index)
+            consume = 3
+            if row:
+                skip.update(range(index, index + 3))
+        if row:
+            starts.append((index, row, consume))
     if not starts:
         return []
     entries = []
     global_responsibilities = []
-    for position, start in enumerate(starts):
-        end = starts[position + 1] if position + 1 < len(starts) else len(lines)
-        row = _work_header(lines[start])
-        block = lines[start + 1:end]
+    for position, (start, header, consume) in enumerate(starts):
+        end = starts[position + 1][0] if position + 1 < len(starts) else len(lines)
+        row = dict(header)
+        block = lines[start + consume:end]
         if position == len(starts) - 1:
             # A trailing unlabeled Responsibilities line describes the first role
             # in these structured test resumes, not the last header alone.
@@ -845,5 +954,35 @@ def guard_prediction(task, model_payload, resume):
         payload = evidence
     else:
         payload = filtered_model
+    if task == "skills" and isinstance(payload, dict):
+        # A separate LANGUAGES block is explicit resume evidence even when there
+        # is no SKILLS heading and the model generation stopped before listing it.
+        payload = dict(payload)
+        payload.setdefault("technical", [])
+        payload.setdefault("spoken_languages", [])
+        technical = {normalize_label(v) for v in payload["technical"] if isinstance(v, str)}
+        for value in evidence.get("technical") or []:
+            if not is_programming_language(value) or not _supported(value, resume):
+                continue
+            label = normalize_label(value)
+            if label not in technical:
+                payload["technical"].append(value)
+                technical.add(label)
+        languages = {
+            (normalize_label(v.get("language")), normalize_label(v.get("proficiency")))
+            for v in payload["spoken_languages"] if isinstance(v, dict)
+        }
+        for item in evidence.get("spoken_languages") or []:
+            if not isinstance(item, dict) or not is_spoken_language_entry(item):
+                continue
+            if not _supported(item.get("language"), resume):
+                continue
+            signature = (
+                normalize_label(item.get("language")),
+                normalize_label(item.get("proficiency")),
+            )
+            if signature not in languages:
+                payload["spoken_languages"].append(item)
+                languages.add(signature)
     cleaned, _ = clean_target(task, {task: payload})
     return {task: cleaned[task]}

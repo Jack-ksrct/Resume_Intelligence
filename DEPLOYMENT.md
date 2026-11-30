@@ -82,7 +82,7 @@ MODEL_API_TOKEN = "<value from .env>"
   "laptop model service is unreachable" message instead of crashing the whole page.
 - Verified live: resume upload and all five guarded profile sections render, and
   **Ask your resume** returns an answer with retrieved evidence through the tunnel.
-- Current tunnel URL (2026-11-30 restart after harness restart): `https://rebates-police-served-concern.trycloudflare.com`.
+- Current tunnel URL (2026-11-30 detached restart): `https://sen-belly-hypothesis-relay.trycloudflare.com`.
 - The skill guard rejects education/institution rows, glued PDF text and contact details,
   and treats `Languages: Python, C, Java` as technical skills rather than spoken languages.
   Real spoken languages (with or without proficiency) are preserved.

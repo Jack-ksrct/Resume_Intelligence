@@ -95,6 +95,8 @@ A follow-up local replay found one more failure: the skills task generated a lon
 
 The deployed Streamlit Cloud runtime uses a different `pypdf` version that emits visual line wraps (`expertise in` / `SQL and Python`). The adapter then returned an empty technical list because the evidence was split across lines. `normalize_pdf_text` now rejoins wrapped sentences while preserving headings, contact lines, date ranges and short employer/language labels; verified the cloud-shaped text normalizes byte-for-byte to the local extraction. One more regression check was added; the suite is now **52/52**.
 
+Two more cloud-shaped defects surfaced on the live data-analyst PDF. The work parser treated `Mar 2023 - Present Austin, TX` as the job title instead of reading the role/company/date block, so it discarded all three real roles; it now recognizes block-style employment headers and keeps month names in date ranges. The skills response is still truncated before its `spoken_languages` field, but the separate `LANGUAGES` section is explicit resume evidence: it is now parsed and merged into the guarded skills payload. A recovered JSON payload no longer raises a misleading parse-failure warning. Three more regression checks were added; the suite is now **55/55**.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

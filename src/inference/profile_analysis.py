@@ -57,7 +57,7 @@ def analyze_resume(
         )
         strict = _parse_json_object(answer)
         recovered = strict if strict is not None else recover_json_object(answer)
-        if strict is None:
+        if recovered is None:
             errors.append(task)
         profile.update(guard_prediction(task, recovered, text))
         if progress:

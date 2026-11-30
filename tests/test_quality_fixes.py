@@ -1,6 +1,8 @@
 """Regressions for the four live-app extraction quality findings."""
 import unittest
+from unittest.mock import patch
 
+from src.inference import profile_analysis
 from src.inference.evidence_guard import guard_prediction, recover_json_object
 from src.matching.job_matcher import build_improvement_suggestions, match
 from src.preprocessing.skill_validation import is_plausible_skill
@@ -96,6 +98,47 @@ Native
         self.assertEqual(row["job_title"], "Data Analyst")
         self.assertEqual(row["company"], "TechSphere Solutions")
 
+    def test_block_style_work_headers_are_parsed_without_date_as_title(self):
+        resume = """EXPERIENCE
+Senior Data Analyst
+Insightful Analytics Inc.
+Mar 2023 - Present  Austin, TX
+Led a team to design dashboards reducing report generation time by 40%.
+Data Analyst
+TechSphere Solutions
+Jun 2021 - Feb 2023  San Antonio, TX
+Developed data visualizations that enhanced client engagement by 35%.
+LANGUAGES
+English
+Native
+"""
+        rows = guard_prediction("work_experience", {}, resume)["work_experience"]
+        self.assertEqual(
+            [row["job_title"] for row in rows],
+            ["Senior Data Analyst", "Data Analyst"],
+        )
+        self.assertEqual(rows[0]["company"], "Insightful Analytics Inc.")
+        self.assertEqual(rows[0]["start_date"], "Mar 2023")
+        self.assertIn("40%", rows[0]["description"])
+
+    def test_separate_languages_block_survives_truncated_skills_output(self):
+        resume = """SUMMARY
+Data Analyst with SQL and Python.
+LANGUAGES
+English
+Native
+Spanish
+Advanced
+"""
+        skills = guard_prediction("skills", {}, resume)["skills"]
+        self.assertEqual(
+            skills["spoken_languages"],
+            [
+                {"language": "English", "proficiency": "Native"},
+                {"language": "Spanish", "proficiency": "Advanced"},
+            ],
+        )
+
     def test_programming_languages_file_under_tools_move_to_technical(self):
         payload = {"skills": {
             "technical": [], "soft": [], "tools_and_software": ["SQL", "Python", "GitHub"],
@@ -162,6 +205,13 @@ class TruncatedJsonTests(unittest.TestCase):
         resume = "SUMMARY\nData Analyst with SQL and Python.\n"
         skills = guard_prediction("skills", recover_json_object(self.truncated), resume)["skills"]
         self.assertEqual(skills["technical"], ["SQL", "Python"])
+
+    def test_recovered_payload_is_not_reported_as_parse_failure(self):
+        resume = "SUMMARY\nData Analyst with SQL and Python.\n"
+        with patch.object(profile_analysis, "generate", return_value=self.truncated):
+            profile, errors = profile_analysis.analyze_resume(resume, object(), None)
+        self.assertEqual(errors, [])
+        self.assertEqual(profile["skills"]["technical"], ["SQL", "Python"])
 
 
 class AnswerGuardTests(unittest.TestCase):

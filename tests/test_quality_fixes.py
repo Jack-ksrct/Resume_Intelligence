@@ -118,6 +118,27 @@ class PdfNormalizationTests(unittest.TestCase):
         self.assertNotIn("Powered by", out)
         self.assertNotIn("\ufffd", out)
 
+    def test_visual_wraps_are_rejoined_without_merging_labels(self):
+        raw = """SUMMARY
+Bringing 5 years of robust experience in data analysis with expertise in
+SQL and Python, delivering actionable insights.
+EXPERIENCE
+Senior Data Analyst
+Insightful Analytics Inc.
+Led a team to design dashboards reducing report
+generation time by 40%.
+PROJECTS
+IoT Device Data Streamlining
+Developed an open-source tool. GitHub:
+github.com/jamesjones/iotdata
+"""
+        out = normalize_pdf_text(raw)
+        self.assertIn("SUMMARY\nBringing 5 years", out)
+        self.assertIn("expertise in SQL and Python", out)
+        self.assertIn("Senior Data Analyst\nInsightful Analytics Inc.", out)
+        self.assertIn("reducing report generation time by 40%.", out)
+        self.assertIn("GitHub: github.com/jamesjones/iotdata", out)
+
 
 class TruncatedJsonTests(unittest.TestCase):
     truncated = (

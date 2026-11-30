@@ -1,5 +1,5 @@
 # Streamlit Cloud UI only. The model stack stays on the laptop (see requirements-laptop.txt).
-# Rebuild marker: 2f9fae4 (truncated JSON recovery).
+# Rebuild marker: wrapped PDF line normalization.
 streamlit>=1.40,<2
 transformers==5.10.4
 huggingface_hub>=1.5,<2

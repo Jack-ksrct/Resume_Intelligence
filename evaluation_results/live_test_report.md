@@ -97,6 +97,8 @@ The deployed Streamlit Cloud runtime uses a different `pypdf` version that emits
 
 Two more cloud-shaped defects surfaced on the live data-analyst PDF. The work parser treated `Mar 2023 - Present Austin, TX` as the job title instead of reading the role/company/date block, so it discarded all three real roles; it now recognizes block-style employment headers and keeps month names in date ranges. The skills response is still truncated before its `spoken_languages` field, but the separate `LANGUAGES` section is explicit resume evidence: it is now parsed and merged into the guarded skills payload. A recovered JSON payload no longer raises a misleading parse-failure warning. Three more regression checks were added; the suite is now **55/55**.
 
+The compatibility “Explain the comparison” panel still used the model directly and produced an invented job description (“Microsoft Azure and Power BI”, “developing predictive models”) from a role-only brief. That panel is now deterministic: it reports only detected skill terms, detected gaps, role overlap and exact resume sentences, and never changes the score. Two more regression checks were added; the suite is now **57/57**.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

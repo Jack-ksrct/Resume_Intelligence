@@ -4,7 +4,11 @@ from unittest.mock import patch
 
 from src.inference import profile_analysis
 from src.inference.evidence_guard import guard_prediction, recover_json_object
-from src.matching.job_matcher import build_improvement_suggestions, match
+from src.matching.job_matcher import (
+    build_evidence_summary,
+    build_improvement_suggestions,
+    match,
+)
 from src.preprocessing.skill_validation import is_plausible_skill
 from src.rag.answer_guard import NOT_FOUND_MESSAGE, guard_answer
 from src.rag.document_loader import normalize_pdf_text
@@ -282,6 +286,28 @@ class SuggestionTests(unittest.TestCase):
         notice = result["improvement"]["notice"]
         self.assertIn("already lists", notice)
         self.assertIn("skill terms, not job titles", notice)
+
+    def test_evidence_summary_does_not_invent_job_responsibilities(self):
+        resume = "SUMMARY\nData Analyst with SQL and Python.\n"
+        job = "i am looking for data analyst role in microsoft"
+        result = match(resume, job)
+        summary = build_evidence_summary(result, resume, job)
+        self.assertNotIn("Azure", summary)
+        self.assertNotIn("Power BI", summary)
+        self.assertNotIn("predictive", summary)
+        self.assertIn("data analyst", summary)
+        self.assertIn("Data Analyst with SQL and Python.", summary)
+
+    def test_evidence_summary_reports_only_detected_job_terms(self):
+        resume = "SUMMARY\nData Analyst with SQL and Python.\n"
+        job = "Need SQL, Power BI and Azure for reporting."
+        result = match(resume, job)
+        summary = build_evidence_summary(result, resume, job)
+        folded_summary = summary.casefold()
+        self.assertIn("sql", folded_summary)
+        self.assertIn("power bi", folded_summary)
+        self.assertIn("azure", folded_summary)
+        self.assertNotIn("predictive", summary)
 
 
 if __name__ == "__main__":

@@ -17,7 +17,11 @@ import streamlit as st
 
 from src.inference.finetuned_inference import generate, load_finetuned
 from src.inference.profile_analysis import analyze_resume
-from src.matching.job_matcher import build_improvement_suggestions, match
+from src.matching.job_matcher import (
+    build_evidence_summary,
+    build_improvement_suggestions,
+    match,
+)
 from src.matching.skill_matcher import extract_skills
 from src.rag.document_loader import load_document
 
@@ -629,16 +633,8 @@ elif page == "Job compatibility":
         elif improvement.get("notice"):
             st.info(improvement["notice"])
         with st.expander("Generate an evidence summary"):
-            if st.button("Explain the comparison", key="explain"):
-                with st.spinner("Generating a short evidence summary…"):
-                    try:
-                        model, tokenizer = model_bundle()
-                        prompt = "Using only resume and job description evidence, summarize matched and missing skills and identify relevant experience or projects. Do not invent facts or calculate a score.\nRESUME:\n" + resume_text + "\nJOB DESCRIPTION:\n" + description
-                        st.session_state.compatibility_summary = generate(prompt, model, tokenizer, max_new_tokens=256, max_seconds=90)
-                    except Exception as exc:
-                        st.error(model_error_message(exc))
-            if st.session_state.get("compatibility_summary"):
-                st.markdown(st.session_state["compatibility_summary"])
+            st.caption("Built only from detected terms and exact resume sentences; no score is recalculated.")
+            st.markdown(html.escape(build_evidence_summary(result, resume_text, description)))
 
 else:
     title_block("ABOUT THIS MODEL", "Built for learning. Grounded in evidence.", "A local QLoRA fine-tune served from your laptop. The page runs in the cloud and reaches it through an encrypted tunnel; no third-party model API is used.")

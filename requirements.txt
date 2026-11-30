@@ -1,5 +1,5 @@
 # Streamlit Cloud UI only. The model stack stays on the laptop (see requirements-laptop.txt).
-# Rebuild marker: block work headers, LANGUAGES evidence and recovered JSON.
+# Rebuild marker: grounded compatibility summary.
 streamlit>=1.40,<2
 transformers==5.10.4
 huggingface_hub>=1.5,<2

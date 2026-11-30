@@ -127,6 +127,50 @@ def build_improvement_suggestions(score, threshold=IMPROVEMENT_THRESHOLD, max_it
     }
 
 
+def _sentences(text):
+    """Return readable resume/job sentences without changing their wording."""
+    clean = re.sub(r"\s+", " ", str(text or "")).strip()
+    return [part.strip() for part in re.split(r"(?<=[.!?])\s+", clean) if part.strip()]
+
+
+def build_evidence_summary(score, resume_text, job_text, max_quotes=2):
+    """Summarize a comparison using only detected terms and exact resume text.
+
+    The model is deliberately not used here: its job-brief summaries can invent
+    responsibilities and tools that appear in neither document. This summary
+    reports only lexical matches, lexical gaps, role overlap and quoted resume
+    sentences, and it never recalculates or changes the score.
+    """
+    matched = [str(item).strip() for item in score.get("matched", []) if str(item).strip()]
+    missing = [str(item).strip() for item in score.get("missing", []) if str(item).strip()]
+    roles = [str(item).strip() for item in score.get("role_overlap", []) if str(item).strip()]
+    lines = []
+    if matched:
+        lines.append("Your resume contains the detected skill terms: " + ", ".join(matched) + ".")
+    else:
+        lines.append("No skill terms from the role brief were detected in your resume.")
+    if missing:
+        lines.append(
+            "The role brief mentions " + ", ".join(missing)
+            + "; these terms were not detected in your resume."
+        )
+    if roles:
+        lines.append("Both texts mention the role: " + ", ".join(roles) + ".")
+    if not matched and not missing and not roles:
+        lines.append("No comparable skill or role terms were detected, so no grounded comparison can be made.")
+    terms = [term.casefold() for term in matched + roles]
+    quotes = []
+    for sentence in _sentences(resume_text):
+        folded = sentence.casefold()
+        if any(term in folded for term in terms) and sentence not in quotes:
+            quotes.append(sentence)
+        if len(quotes) >= max_quotes:
+            break
+    if quotes:
+        lines.append("Resume evidence: " + " ".join(f"“{item}”" for item in quotes))
+    return " ".join(lines)
+
+
 def match(resume_text, job_text):
     req = extract_skills(job_text)
     have = extract_skills(resume_text)

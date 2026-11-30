@@ -90,7 +90,9 @@ MODEL_API_TOKEN = "<value from .env>"
   the passages contain the question's terms, the UI quotes those exact resume sentences
   instead of showing "Not found".
 - Job compatibility with no detectable job skills shows a clear notice instead of an empty
-  "below 90%" suggestion panel.
+  "below 90%" suggestion panel. The evidence summary is deterministic: it reports only
+  detected terms, role overlap and exact resume sentences; it never invents job duties or
+  recalculates the score.
 - Error-path regressions in `tests/test_error_paths.py` cover malformed JSON and schema
   values, prompt injection, authorization, loopback Host/Origin checks, network failures,
   prompt truncation, empty uploads, malformed base64 and empty job briefs. An empty resume

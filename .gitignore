@@ -22,6 +22,7 @@ env/
 .ipynb_checkpoints/
 
 # Local scratch files.
+scratch/
 temp_*.py
 *.tmp
 *.bak

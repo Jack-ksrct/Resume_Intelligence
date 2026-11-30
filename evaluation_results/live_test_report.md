@@ -77,6 +77,20 @@ A real resume asked “is there any project done in java?” returned **“Found
 
 Two regression checks were added in `tests/test_quality_fixes.py`; the full suite is now **43/43**. The adapter, prompts, resume window and evaluation split were not changed.
 
+## 2026-11-30 live-cloud review: block-style resume extraction
+
+A real data-analyst PDF (`Sample-resume2.pdf`) showed three symptoms: garbled profile sections, a weak answer, and a 0% compatibility score. The adapter itself produced good JSON for skills, education and projects; deterministic parsers were overriding it because the PDF used `Title / Company / Date` blocks and glued bullet glyphs.
+
+| Finding | Cause | Fix |
+|---|---|---|
+| Prose fragments became technical skills | `parse_skills` scanned the whole resume when no `SKILLS` heading existed | It now returns empty without an explicit skills section; the filtered model payload is used instead, and action phrases/digits are rejected as skill values |
+| Education and work entries were garbled | Parsers expected `Title, Company` rows, not three-line blocks | `guard_prediction` now compares parser evidence with filtered model evidence and keeps whichever is grounded and richer |
+| Bullet characters glued sentences together | The PDF encoded bullets as `\ufffd` and used non-breaking spaces | `normalize_pdf_text` converts them to real line breaks and drops template footers |
+| Programming languages landed under tools | The adapter filed SQL/Python as tools | Supported programming languages are moved to the technical list |
+| “Data analyst role in Microsoft” scored 0% with “no skill terms” | The brief names a job title and company, not vocabulary skills | Compatibility now reports title overlap and explains that the score measures skills, without changing the percentage |
+
+Six regression checks cover these cases; the suite is now **49/49**. No adapter, prompt, resume window, evaluation split or score formula was changed.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

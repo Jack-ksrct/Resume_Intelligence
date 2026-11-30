@@ -51,6 +51,16 @@ DATE_RE = re.compile(
 )
 CONTACT_RE = re.compile(r"@|https?://|www\.|\.pdf\b|\.docx?\b", re.IGNORECASE)
 BULLET_RE = re.compile(r"[•●▪◦]")
+ACTION_PHRASE_RE = re.compile(
+    r"^(?:led|develop(?:ed|ing)|implement(?:ed|ing)|conduct(?:ed|ing)|"
+    r"collaborat(?:ed|ing)|automat(?:ed|ing)|mentor(?:ed|ing)|streamlin(?:ed|ing)|"
+    r"assist(?:ed|ing)|refin(?:ed|ing)|creat(?:ed|ing)|built|build|design(?:ed|ing)|"
+    r"analy(?:zed|sing)|reduc(?:ed|ing)|improv(?:ed|ing)|enhanc(?:ed|ing)|"
+    r"foster(?:ed|ing)|promot(?:ed|ing)|provid(?:ed|ing)|cut(?:ting)|"
+    r"deliver(?:ed|ing)|translat(?:ed|ing)|transform(?:ed|ing)|increas(?:ed|ing)|"
+    r"decreas(?:ed|ing))\b",
+    re.IGNORECASE,
+)
 
 MAX_SKILL_CHARS = 60
 MAX_SKILL_WORDS = 7
@@ -78,6 +88,8 @@ def is_plausible_skill(value):
     if len(words) > MAX_SKILL_WORDS:
         return False
     if SCHOOL_RE.search(text) or DATE_RE.search(text):
+        return False
+    if re.search(r"\d", text) or ACTION_PHRASE_RE.match(text):
         return False
     if CONTACT_RE.search(text) or BULLET_RE.search(text):
         return False

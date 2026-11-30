@@ -1,8 +1,24 @@
+import re
+
 from .skill_matcher import extract_skills
 from .scoring import score_skills
 
 IMPROVEMENT_THRESHOLD = 90.0
 MAX_SUGGESTIONS = 8
+
+ROLE_TERMS = (
+    "data analyst", "senior data analyst", "data scientist", "data engineer",
+    "machine learning engineer", "software engineer", "frontend developer",
+    "backend developer", "full stack developer", "product manager",
+)
+
+
+def _detect_roles(text):
+    folded = str(text or "").casefold()
+    return sorted(
+        term for term in ROLE_TERMS
+        if re.search(rf"(?<!\w){re.escape(term)}(?!\w)", folded)
+    )
 
 SKILL_GROUPS = (
     (
@@ -58,14 +74,21 @@ def build_improvement_suggestions(score, threshold=IMPROVEMENT_THRESHOLD, max_it
     missing = [str(item).strip() for item in score.get("missing", []) if str(item).strip()]
     matched = [str(item).strip() for item in score.get("matched", []) if str(item).strip()]
     if denominator == 0:
+        roles = [str(item).strip() for item in score.get("role_overlap", []) if str(item).strip()]
+        notice = (
+            "No recognizable skill terms were found in the role brief. Add skills "
+            "such as Python, SQL, Docker or communication to see grounded gaps; "
+            "no suggestion can be made from an empty set."
+        )
+        if roles:
+            notice = (
+                f"Your resume already lists “{roles[0]}”, which matches the role in the brief. "
+                "This score measures skill terms, not job titles; add tools such as SQL, "
+                "Python or Power BI to make the overlap concrete."
+            )
         return {
             "triggered": False, "threshold": threshold, "percentage": percentage,
-            "items": [],
-            "notice": (
-                "No recognizable skill terms were found in the role brief. Add skills "
-                "such as Python, SQL, Docker or communication to see grounded gaps; "
-                "no suggestion can be made from an empty set."
-            ),
+            "items": [], "notice": notice,
         }
     if percentage >= threshold:
         return {
@@ -111,6 +134,7 @@ def match(resume_text, job_text):
         "resume_skills": have,
         "job_skills": req,
         **score_skills(have, req),
+        "role_overlap": sorted(set(_detect_roles(resume_text)) & set(_detect_roles(job_text))),
         "note": "Lexical skill overlap; not a hiring decision.",
     }
     result["improvement"] = build_improvement_suggestions(result)

@@ -17,12 +17,13 @@ from ..preprocessing.skill_validation import (
     is_plausible_skill,
     is_programming_language,
     is_spoken_language_entry,
+    normalize_label,
 )
 from ..prompting.extraction_tasks import TASK_PROMPTS
 
 HEADINGS = (
-    "PROFILE", "SKILLS", "EDUCATION", "WORK EXPERIENCE", "EXPERIENCE",
-    "PROJECTS", "AWARDS", "CERTIFICATIONS",
+    "PROFILE", "SUMMARY", "SKILLS", "EDUCATION", "WORK EXPERIENCE", "EXPERIENCE",
+    "PROJECTS", "KEY ACHIEVEMENTS", "AWARDS", "CERTIFICATIONS",
 )
 HEADING_RE = re.compile(
     r"^\s*(" + "|".join(re.escape(h) for h in HEADINGS) + r")\b\s*:?\s*(.*)$",
@@ -163,20 +164,22 @@ def _language_entry(item):
 
 
 def parse_skills(resume, sections):
+    skills = {
+        "technical": [], "soft": [], "tools_and_software": [],
+        "domain": [], "spoken_languages": [],
+    }
     lines = _section_lines("skills", sections)
     text = "\n".join(lines)
     if not text:
-        text = resume
+        # Prose elsewhere in the resume is not a skill list. The filtered model
+        # payload supplies evidence when no explicit SKILLS section exists.
+        return skills
     text = re.sub(
         r"\.\s+(?=(?:Tools I use|Soft skills|Domain|Languages)\b)",
         "\n",
         text,
         flags=re.IGNORECASE,
     )
-    skills = {
-        "technical": [], "soft": [], "tools_and_software": [],
-        "domain": [], "spoken_languages": [],
-    }
     key_map = {
         "technical": "technical",
         "technical skills": "technical",
@@ -344,6 +347,14 @@ def _parse_education_inline(line):
 
 def parse_education(resume, sections):
     lines = _section_lines("education", sections)
+    # "LANGUAGES" is not a global heading: "Languages: Python, C" is a skill line.
+    # Only a bare LANGUAGES divider ends an education block.
+    stopped = []
+    for line in lines:
+        if re.match(r"^\s*languages\s*:?\s*$", line, re.IGNORECASE):
+            break
+        stopped.append(line)
+    lines = stopped
     text = "\n".join(lines)
     if not text or "no education section" in text.casefold():
         return []
@@ -675,6 +686,17 @@ def _filter_model_payload(task, payload, resume, sections):
                 proficiency = item.get("proficiency") if _supported(item.get("proficiency"), section_text) else None
                 if is_spoken_language_entry(language, proficiency) and _supported(language, section_text):
                     result["spoken_languages"].append({"language": language, "proficiency": proficiency})
+        # The adapter sometimes files programming languages under tools/domain.
+        # They are technical skills, not spoken languages or generic domain terms.
+        for key in ("tools_and_software", "domain", "soft"):
+            kept = []
+            for value in result[key]:
+                if is_programming_language(value):
+                    if normalize_label(value) not in {normalize_label(v) for v in result["technical"]}:
+                        result["technical"].append(value)
+                else:
+                    kept.append(value)
+            result[key] = kept
         return result
     if task in ("education", "work_experience", "projects", "certifications"):
         result = []
@@ -722,6 +744,48 @@ PARSERS = {
 }
 
 
+def _payload_score(task, payload):
+    """Rank parser evidence against filtered model evidence; never invent facts."""
+    if not payload:
+        return 0
+    if task == "skills":
+        if not isinstance(payload, dict):
+            return 0
+        total = sum(
+            1 for key in ("technical", "soft", "tools_and_software", "domain")
+            for value in (payload.get(key) or [])
+            if isinstance(value, str) and is_plausible_skill(value)
+        )
+        total += 2 * len(payload.get("spoken_languages") or [])
+        return total
+    if task == "education":
+        return sum(
+            1 for row in payload
+            if isinstance(row, dict)
+            and row.get("institution")
+            and not DEGREE_RE.match(str(row["institution"]))
+            and not DATE_RANGE_RE.search(str(row["institution"]))
+            and isinstance(row.get("start_date"), str)
+            and isinstance(row.get("end_date"), str)
+        )
+    if task == "work_experience":
+        return sum(
+            1 for row in payload
+            if isinstance(row, dict)
+            and row.get("job_title")
+            and not DATE_RANGE_RE.search(str(row["job_title"]))
+            and row.get("company")
+            and len(str(row["company"]).split()) >= 2
+            and not re.search(r"\d", str(row["company"]))
+        )
+    if task in ("projects", "certifications"):
+        return sum(
+            1 for row in payload
+            if isinstance(row, dict) and row.get("name")
+        )
+    return 0
+
+
 def guard_prediction(task, model_payload, resume):
     """Return a schema-clean prediction grounded in explicit resume evidence."""
     if task not in TASK_PROMPTS:
@@ -736,12 +800,16 @@ def guard_prediction(task, model_payload, resume):
         }})
         return {task: cleaned[task]}
     evidence = PARSERS[task](resume, sections)
+    filtered_model = _filter_model_payload(task, model_payload, resume, sections)
     has_section = bool(section_text) or (
-        task == "skills" and re.search(r"technical skills|tools i use|soft skills|languages", resume, re.IGNORECASE)
+        task == "skills" and re.search(r"technical skills|tools i use|soft skills", resume, re.IGNORECASE)
     )
-    if has_section:
+    # Some real PDFs use title/company/date blocks or prose instead of the
+    # labelled fields the parsers expect. Keep whichever grounded payload is
+    # richer; both paths have already been checked against the resume text.
+    if has_section and _payload_score(task, evidence) >= _payload_score(task, filtered_model):
         payload = evidence
     else:
-        payload = _filter_model_payload(task, model_payload, resume, sections)
+        payload = filtered_model
     cleaned, _ = clean_target(task, {task: payload})
     return {task: cleaned[task]}

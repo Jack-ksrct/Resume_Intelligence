@@ -3,7 +3,9 @@ import unittest
 
 from src.inference.evidence_guard import guard_prediction
 from src.matching.job_matcher import build_improvement_suggestions, match
+from src.preprocessing.skill_validation import is_plausible_skill
 from src.rag.answer_guard import NOT_FOUND_MESSAGE, guard_answer
+from src.rag.document_loader import normalize_pdf_text
 
 BLOB = (
     "K.S. Rangasamy College of Technology - TiruchengodeIndiaIsha Vidhya Matric "
@@ -46,6 +48,75 @@ Spoken languages: Tamil (native), English (B2)
                 {"language": "English", "proficiency": "B2"},
             ],
         )
+
+    def test_action_phrases_are_not_skills(self):
+        for value in (
+            "fostering collaboration",
+            "enhancing process efficiency by 30%",
+            "Led a team to design",
+        ):
+            self.assertFalse(is_plausible_skill(value), value)
+
+
+class BlockResumeGuardTests(unittest.TestCase):
+    resume = """SUMMARY
+Data Analyst with SQL, Python and GitHub.
+EXPERIENCE
+Data Analyst
+TechSphere Solutions
+Jun 2021 - Feb 2023 San Antonio, TX
+IoT Device Data Streamlining
+Developed an open-source tool.
+EDUCATION
+Bachelor of Science in Computer Science
+University of Texas at Austin
+Jan 2018 - Jan 2021 Austin, TX
+LANGUAGES
+English
+Native
+"""
+
+    def test_block_style_education_uses_supported_model_evidence(self):
+        payload = {"education": [{
+            "institution": "University of Texas at Austin",
+            "degree": "Bachelor of Science", "field_of_study": "Computer Science",
+            "location": "Austin, TX", "start_date": "Jan 2018", "end_date": "Jan 2021",
+        }]}
+        row = guard_prediction("education", payload, self.resume)["education"][0]
+        self.assertEqual(row["institution"], "University of Texas at Austin")
+        self.assertEqual(row["field_of_study"], "Computer Science")
+        self.assertEqual(row["start_date"], "Jan 2018")
+
+    def test_block_style_work_uses_supported_model_evidence(self):
+        payload = {"work_experience": [{
+            "job_title": "Data Analyst", "company": "TechSphere Solutions",
+            "location": "San Antonio, TX", "start_date": "Jun 2021", "end_date": "Feb 2023",
+        }]}
+        row = guard_prediction("work_experience", payload, self.resume)["work_experience"][0]
+        self.assertEqual(row["job_title"], "Data Analyst")
+        self.assertEqual(row["company"], "TechSphere Solutions")
+
+    def test_programming_languages_file_under_tools_move_to_technical(self):
+        payload = {"skills": {
+            "technical": [], "soft": [], "tools_and_software": ["SQL", "Python", "GitHub"],
+            "domain": [], "spoken_languages": [],
+        }}
+        skills = guard_prediction("skills", payload, self.resume)["skills"]
+        self.assertEqual(skills["technical"], ["SQL", "Python"])
+        self.assertEqual(skills["tools_and_software"], ["GitHub"])
+
+
+class PdfNormalizationTests(unittest.TestCase):
+    def test_bullets_footer_and_nbsp_are_normalized(self):
+        raw = (
+            "Experience\nData Analyst\xa0TechSphere\n"
+            "\ufffdLed a team.\ufffdRefined data.\nwww.enhancv.com Powered by"
+        )
+        out = normalize_pdf_text(raw)
+        self.assertIn("Data Analyst TechSphere", out)
+        self.assertIn("\nLed a team.\nRefined data.", out)
+        self.assertNotIn("Powered by", out)
+        self.assertNotIn("\ufffd", out)
 
 
 class AnswerGuardTests(unittest.TestCase):
@@ -104,6 +175,18 @@ class SuggestionTests(unittest.TestCase):
         self.assertTrue(improvement["triggered"])
         self.assertTrue(improvement["items"])
         self.assertIn("docker", " ".join(improvement["items"]).casefold())
+
+    def test_matching_role_title_is_acknowledged_without_changing_score(self):
+        result = match(
+            "Senior Data Analyst\nSQL Python",
+            "i am looking for data analyst role in microsoft",
+        )
+        self.assertEqual(result["denominator"], 0)
+        self.assertEqual(result["percentage"], 0)
+        self.assertIn("data analyst", result["role_overlap"])
+        notice = result["improvement"]["notice"]
+        self.assertIn("already lists", notice)
+        self.assertIn("skill terms, not job titles", notice)
 
 
 if __name__ == "__main__":

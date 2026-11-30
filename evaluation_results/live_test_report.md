@@ -67,6 +67,16 @@ Seven regression checks cover these findings in `tests/test_quality_fixes.py` (`
 
 A subsequent full error-path pass added 34 checks, found five more defects (empty-resume 500, filler-word question matching, education block/placeholder parsing, injected answers, malformed-base64 500) and verified the redeployed app. See `evaluation_results/error_testing_report.md`.
 
+## 2026-11-30 live-cloud review: degenerate refusal fix
+
+A real resume asked “is there any project done in java?” returned **“Found not used”** even though the retrieved passages contained **“Java Mini Project — Student Database Management System”**. The raw adapter produced a hybrid refusal that the existing `REFUSAL_RE` did not recognise, so the guard passed it through. `src/rag/answer_guard.py` now:
+
+- treats `Found not used` and similar short non-answers as refusals;
+- requires a generated answer to contain a question term or a retrieved resume sentence, otherwise falls back to `extractive_answer`;
+- drops the filler words `there` and `done` from question terms so the Java term drives the fallback.
+
+Two regression checks were added in `tests/test_quality_fixes.py`; the full suite is now **43/43**. The adapter, prompts, resume window and evaluation split were not changed.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

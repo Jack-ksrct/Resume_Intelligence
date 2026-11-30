@@ -71,6 +71,23 @@ class AnswerGuardTests(unittest.TestCase):
             "Java appears in the reporting service.",
         )
 
+    def test_degenerate_refusal_is_replaced_with_matching_resume_sentences(self):
+        passages = [
+            "Java Mini Project — Student Database Management System",
+            "Skilled in Python, Java, and ML fundamentals",
+        ]
+        answer = guard_answer(
+            "Found not used.", "is there any project done in java?", passages
+        )
+        self.assertTrue(answer.startswith("From your resume:"))
+        self.assertIn("Java Mini Project", answer)
+
+    def test_unsupported_short_answer_falls_back_to_evidence(self):
+        passages = ["Built a Java Spring Boot service for student records."]
+        answer = guard_answer("Yes.", "Any Java work?", passages)
+        self.assertTrue(answer.startswith("From your resume:"))
+        self.assertIn("Java", answer)
+
 
 class SuggestionTests(unittest.TestCase):
     def test_empty_job_skill_set_shows_notice_not_empty_panel(self):

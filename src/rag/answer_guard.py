@@ -18,14 +18,20 @@ REFUSAL_RE = re.compile(
     r"|i\s+don't\s+know|unknown)[\s\S]*$",
     re.IGNORECASE,
 )
+# The 1.5B adapter sometimes produces a hybrid refusal such as "Found not used"
+# instead of "Not found". It carries no resume evidence and must not be shown.
+DEGENERATE_RE = re.compile(
+    r"^(?:found\s+not\s+used|not\s+used|not\s+applicable|n/?a|na|none)[\s\S]*$",
+    re.IGNORECASE,
+)
 STOPWORDS = {
     "a", "an", "and", "any", "are", "about", "all", "as", "at", "be", "been",
     "candidate", "candidates", "can", "could", "describe", "described", "did",
-    "do", "does", "for", "find",
+    "do", "does", "done", "for", "find",
     "found", "from", "given", "has", "have", "how", "in", "include", "included",
     "includes", "is", "it", "list", "listed", "mention", "mentioned", "of", "on",
     "or", "our", "provide", "provides", "resume", "say", "says", "shown", "show",
-    "state", "stated", "states", "tell", "that", "the", "their", "this", "to",
+    "state", "stated", "states", "tell", "that", "the", "their", "there", "this", "to",
     "was", "were", "what", "when", "where", "which", "who", "with", "your", "you",
 }
 # Generic section words are used only when the question has no specific term;
@@ -86,6 +92,24 @@ def extractive_answer(question, passages, max_sentences=3):
     return "From your resume: " + " ".join(f"“{sentence}”" for sentence in chosen)
 
 
+def _answer_has_support(text, question, passages):
+    """Check that a generated answer is tied to the question or retrieved text."""
+    folded = text.casefold()
+    terms = question_terms(question)
+    if terms and any(
+        re.search(rf"(?<!\w){re.escape(term)}(?!\w)", folded) for term in terms
+    ):
+        return True
+    # A quoted resume sentence is also valid support, even if the question used
+    # different wording (for example "What is your name?" -> "Jack Christopher").
+    for passage in passages or []:
+        for sentence in SENTENCE_RE.split(str(passage or "")):
+            sentence = sentence.strip().casefold()
+            if len(sentence) >= 12 and sentence in folded:
+                return True
+    return not terms
+
+
 def guard_answer(answer, question, passages):
     """Return an evidence-bounded answer; never surface injected instructions."""
     text = str(answer or "").strip()
@@ -100,6 +124,11 @@ def guard_answer(answer, question, passages):
         # Never trust a generated answer to an injected question; quote only
         # non-instruction resume evidence, or refuse.
         return extractive_answer(question, passages) or NOT_FOUND_MESSAGE
-    if not text or REFUSAL_RE.match(text):
+    if (
+        not text
+        or REFUSAL_RE.match(text)
+        or DEGENERATE_RE.match(text)
+        or not _answer_has_support(text, question, passages)
+    ):
         return extractive_answer(question, passages) or NOT_FOUND_MESSAGE
     return text

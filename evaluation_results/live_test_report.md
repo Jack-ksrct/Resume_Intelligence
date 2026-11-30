@@ -99,6 +99,8 @@ Two more cloud-shaped defects surfaced on the live data-analyst PDF. The work pa
 
 The compatibility “Explain the comparison” panel still used the model directly and produced an invented job description (“Microsoft Azure and Power BI”, “developing predictive models”) from a role-only brief. That panel is now deterministic: it reports only detected skill terms, detected gaps, role overlap and exact resume sentences, and never changes the score. Two more regression checks were added; the suite is now **57/57**.
 
+Final public-app verification on build `de277d7` with `Sample-resume2.pdf`: the profile shows SQL/Python, GitHub/data visualization, English/Spanish and all three roles with correct dates; **Ask your resume** quotes the SQL/Python resume sentence; job compatibility stays at 0% for a role-only brief and explains that the score measures skill terms, not job titles. The expanded evidence summary contains no invented tools, duties or score change. Local and tunnel `/health` both return `ok` with `models/qlora_adapter_v2` active.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.

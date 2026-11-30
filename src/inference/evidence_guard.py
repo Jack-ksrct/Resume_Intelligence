@@ -56,8 +56,42 @@ def normalize_text(text):
     return re.sub(r"\s+", " ", str(text or "")).strip()
 
 
+def _repair_truncated_json(fragment):
+    """Close a truncated JSON prefix without adding any new values."""
+    stack = []
+    in_string = False
+    escaped = False
+    last_separator = None
+    for index, char in enumerate(fragment):
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "{[":
+            stack.append(char)
+        elif char in "}]":
+            if stack:
+                stack.pop()
+        elif char == ",":
+            last_separator = index
+    if last_separator is None or not stack:
+        return None
+    candidate = fragment[:last_separator].rstrip()
+    closers = "".join("}" if item == "{" else "]" for item in reversed(stack))
+    try:
+        return json.loads(candidate + closers)
+    except json.JSONDecodeError:
+        return None
+
+
 def recover_json_object(text):
-    """Return the first balanced JSON object even if trailing prose/brackets exist."""
+    """Return the first JSON object, repairing a generation cut mid-value."""
     raw = str(text or "").strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
@@ -88,7 +122,7 @@ def recover_json_object(text):
                     return json.loads(raw[start:index + 1])
                 except json.JSONDecodeError:
                     return None
-    return None
+    return _repair_truncated_json(raw[start:])
 
 
 def split_sections(text):

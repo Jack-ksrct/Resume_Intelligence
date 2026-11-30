@@ -1,7 +1,7 @@
 """Regressions for the four live-app extraction quality findings."""
 import unittest
 
-from src.inference.evidence_guard import guard_prediction
+from src.inference.evidence_guard import guard_prediction, recover_json_object
 from src.matching.job_matcher import build_improvement_suggestions, match
 from src.preprocessing.skill_validation import is_plausible_skill
 from src.rag.answer_guard import NOT_FOUND_MESSAGE, guard_answer
@@ -117,6 +117,30 @@ class PdfNormalizationTests(unittest.TestCase):
         self.assertIn("\nLed a team.\nRefined data.", out)
         self.assertNotIn("Powered by", out)
         self.assertNotIn("\ufffd", out)
+
+
+class TruncatedJsonTests(unittest.TestCase):
+    truncated = (
+        '{"skills": {"technical": [], "soft": [], '
+        '"tools_and_software": ["SQL", "Python", "Git'
+    )
+
+    def test_truncated_generation_is_repaired_without_new_values(self):
+        self.assertEqual(
+            recover_json_object(self.truncated),
+            {
+                "skills": {
+                    "technical": [],
+                    "soft": [],
+                    "tools_and_software": ["SQL", "Python"],
+                }
+            },
+        )
+
+    def test_guard_keeps_supported_skills_from_repaired_payload(self):
+        resume = "SUMMARY\nData Analyst with SQL and Python.\n"
+        skills = guard_prediction("skills", recover_json_object(self.truncated), resume)["skills"]
+        self.assertEqual(skills["technical"], ["SQL", "Python"])
 
 
 class AnswerGuardTests(unittest.TestCase):

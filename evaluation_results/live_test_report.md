@@ -91,6 +91,8 @@ A real data-analyst PDF (`Sample-resume2.pdf`) showed three symptoms: garbled pr
 
 Six regression checks cover these cases; the suite is now **49/49**. No adapter, prompt, resume window, evaluation split or score formula was changed.
 
+A follow-up local replay found one more failure: the skills task generated a long repetitive JSON list and was cut off mid-value, so `recover_json_object` discarded the entire payload. It now repairs a truncated JSON prefix by closing open arrays/objects at the last complete separator, without adding any value. Evidence filtering then keeps only resume-supported skills. The data-analyst PDF now reports SQL and Python as technical skills, GitHub and data visualization as tools, and IoT/data analysis/analytics as domain terms. Two more regression checks were added; the suite is now **51/51**.
+
 ## Remaining limitation
 
 A direct **Ask your resume** question (“What certification is listed?”) previously returned “Not found” even though the retrieved evidence contained “AWS Certified Cloud Practitioner, 2023”. Retrieval worked; the raw v2 adapter failed to consume the passage. `answer_guard.py` now quotes the matching evidence when this happens. This is deterministic post-processing, not a claim that the raw adapter learned to answer faithfully; the deployment decision is unchanged.
